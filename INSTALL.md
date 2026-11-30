@@ -13,8 +13,7 @@ curl -fsSL https://raw.githubusercontent.com/nushey/sdd-flow/main/scripts/instal
 **Windows (PowerShell 5.1 or 7+)**
 
 ```powershell
-irm https://raw.githubusercontent.com/nushey/sdd-flow/main/scripts/install.ps1 -OutFile install.ps1
-.\install.ps1
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/nushey/sdd-flow/main/scripts/install.ps1)))
 ```
 
 The installer asks two things:
@@ -53,7 +52,7 @@ curl -fsSL https://raw.githubusercontent.com/nushey/sdd-flow/main/scripts/instal
 ```
 
 ```powershell
-.\install.ps1 -Client cursor,codex -Global
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/nushey/sdd-flow/main/scripts/install.ps1))) -Client cursor,codex -Global
 ```
 
 | Flag (bash) | PowerShell | Meaning |
