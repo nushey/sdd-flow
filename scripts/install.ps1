@@ -11,6 +11,7 @@ param(
     [string]$Source
 )
 
+Set-StrictMode -Off
 $ErrorActionPreference = 'Stop'
 
 if ($Global -and $Local) {
@@ -19,7 +20,8 @@ if ($Global -and $Local) {
 
 $RepoUrl = 'https://github.com/nushey/sdd-flow.git'
 $Cache = if ($env:SDD_FLOW_CACHE) { $env:SDD_FLOW_CACHE } else { [System.IO.Path]::Combine($HOME, '.cache', 'sdd-flow') }
-$ScriptDir = if ($MyInvocation.MyCommand.Path) { Split-Path -Parent $MyInvocation.MyCommand.Path } else { (Get-Location).Path }
+$ScriptPath = $MyInvocation.MyCommand.Path
+$ScriptDir = if ($ScriptPath) { Split-Path -Parent $ScriptPath } else { $null }
 $Manifest = '.sdd-flow-manifest'
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
 
@@ -493,9 +495,11 @@ function Resolve-Source {
         }
         return (Resolve-Path $Source).Path
     }
-    $repoLocal = Join-Path $ScriptDir '..'
-    if ((Test-Path (Join-Path $repoLocal 'skills')) -and (Test-Path (Join-Path $repoLocal 'agents'))) {
-        return (Resolve-Path $repoLocal).Path
+    if ($ScriptDir) {
+        $repoLocal = Join-Path $ScriptDir '..'
+        if ((Test-Path (Join-Path $repoLocal 'skills')) -and (Test-Path (Join-Path $repoLocal 'agents'))) {
+            return (Resolve-Path $repoLocal).Path
+        }
     }
     Clone-OrUpdate $RepoUrl $Cache
     return $Cache
