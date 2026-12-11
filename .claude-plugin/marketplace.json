@@ -10,7 +10,7 @@
       "name": "sdd-flow",
       "source": "./",
       "description": "Spec-Driven Development: core skills to refine, plan, implement, and review, chained by the SDD and Mini-SDD kits through the .spec/ folder",
-      "version": "0.10.6"
+      "version": "0.11.0"
     }
   ]
 }
