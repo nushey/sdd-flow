@@ -17,11 +17,6 @@ plan or use the original as an execution log. Create commits only under a
 commit policy supplied by the invoker (see **Commit policy**). Do not ask
 whether to commit.
 
-In either execution mode, load and apply `writing-agents` in the writer's own
-context before drafting history entries, delegation prompts, or execution
-reports. A delegated developer must load it itself. Preserve the original plan,
-history format, and delivery contract defined here.
-
 ## Invoked by another skill
 
 A calling skill may supply the points, execution mode, commit policy, branch,
@@ -65,9 +60,10 @@ Establish the following from the user's request, asking for what is missing:
   implement. If points are clear but the user did not select any, ask whether
   to implement all or a selection. Preserve their labels or wording when
   identifying the selection; do not turn clarification into a replacement plan.
-- **Execution mode:** ask whether to implement in the current session or in an
-  isolated subagent. Respect an already stated choice. A fresh chat can execute
-  in that same session; a subagent is optional.
+- **Execution mode:** respect a choice the user or the calling skill already
+  stated. Otherwise decide: delegate to an isolated subagent when the selected
+  work would crowd the current context, and implement in the current session
+  otherwise.
 
 Read the applicable project instructions, selected implementation area, and
 referenced files. Load the skills and invoke the context tools required by the
@@ -123,23 +119,24 @@ Questions discovered during implementation go to the invoking agent, which asks
 the user, waits, and relays the answer. The developer records the resulting
 decisions in the same history.
 
-If delegation is unavailable, inform the user and ask how to proceed; do not
-silently change their chosen execution mode. The invoking agent delivers the
+If delegation is unavailable, implement in the current session; when the user
+chose the subagent, inform them and ask how to proceed instead. The invoking agent delivers the
 developer's result after it finishes.
 
 ## Implement, verify, and record
 
-### Honor the Bootstrap gate
+### Honor the Bootstrap
 
 In both execution modes, the context that implements honors the plan's
-`## Bootstrap` section in this run before changing any file. Skills loaded or
-tools invoked while planning or in an earlier run do not count:
+`## Bootstrap` section in this run before changing the files it informs. Skills
+loaded or sources read while planning or in an earlier run do not count:
 
-- Load each skill under `Skills to load`.
-- Invoke each tool under `MCP tools to (re-)invoke before coding` with the
-  literal args the plan supplies. An embedded snapshot does not replace the call.
-- If a skill fails to load, a tool is unavailable, or a call errors, stop and
-  report a blocker; never skip the item.
+- Load each skill under `Skills to load`. The project rules require them: if
+  one fails to load, stop and report a blocker.
+- Refresh each source under `Context to refresh before coding` with its tool,
+  args, path, or URL, and compare it with what the plan assumed. If a source is
+  unavailable, report a blocker when the affected work depends on it; otherwise
+  record the limitation on the `Checks` line and continue.
 
 ### Implement the points
 
@@ -168,19 +165,18 @@ After implementing each point:
    `feat(<plan-name>): <subject>`, ending with the trailer line
    `SDD-Task: <plan-name>/<point-key>`. Add no line attributing the work to an
    AI.
-4. Verify that the commit landed by reading back its hash and subject. If it
-   did not, for example because a hook rejected it, never report a hash: fix
-   the cause, stage again, and create a new commit.
+4. If the commit fails, for example because a hook rejects it, fix the cause,
+   stage again, and create a new commit. Record only hashes of commits that
+   exist.
 5. Record the point on this run's `Tasks` line as `<label> (<short hash>)`.
 
 ### Verify
 
 Verify the selected work against the expected results using the smallest relevant
-executable checks allowed by the project. Honor the plan's applicable validation
-requirements: invoke each tool under `Post-implementation validations` with its
-literal args, compare the result against what the plan states, and record the
-outcome on the `Checks` line. Never build
-when project rules forbid it. Report what was actually checked and its result;
+executable checks allowed by the project. Run each check under the plan's
+`Post-implementation validations`, compare the result against what the plan
+states, and record the outcome on the `Checks` line. Report what was actually
+checked and its result;
 distinguish completed work from failed or unverified behavior.
 
 ### Record

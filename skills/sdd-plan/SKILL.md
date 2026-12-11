@@ -12,9 +12,6 @@ description: >
 
 Turn a defined request into a plan that someone can execute without guessing. Plan only: never implement code, create branches, commit, push, or delegate to subagents.
 
-Load and apply `writing-agents` in this context before drafting the plan or its
-operational handoff. Preserve this skill's plan format and delivery contract.
-
 ## Modes
 
 - **Standalone** (the user asks for a plan): save the plan to `.spec/<plan-name>/plan.md`, using a name that identifies the plan, then return its path and stop. Create the folder when needed.
@@ -41,7 +38,7 @@ Before asking anything, read what answers questions for you:
 
 A question is warranted only when its answer changes scope, acceptance, or approach, and research cannot settle it. Skip everything the request, the input, or the code already answers — there is no mandatory interview.
 
-Ask one question at a time, with your recommendation and the reason, so the user can confirm instead of invent:
+Ask one question at a time, or a brief round when the questions are independent, each with your recommendation and the reason, so the user can confirm instead of invent. Wait for the answers:
 
 ```
 **<the specific question>**
@@ -50,17 +47,9 @@ Recommendation: <your answer and why>. Alternative: <the option you ruled out an
 
 - If the user names a file you did not read, read it before continuing.
 - If the user says "just infer it", adopt your recommendations and record each one as an assumed decision in the plan.
-- A plan is ready only when no blocking decision is open. Known risks may stay documented; blocking decisions never pass to the implementer.
+- Known risks may stay documented; blocking decisions never pass to the implementer.
 
-## 3. Verify before writing
-
-- Every path you list as modified or as a reference exists and you read it. Every new file is marked as created.
-- Every library you plan to use is already a project dependency, or the plan says it adds one.
-- Every claim about existing code is grounded in a file you read.
-
-If a check fails, fix the plan or ask one more question.
-
-## 4. Write the plan
+## 3. Write the plan
 
 Executors start cold and read only the plan. Depth follows the request: a one-file fix is one criterion and one task; an epic gets tasks that can each be reviewed on their own. Every plan uses these headings, omitting `Bootstrap` and `Decisions and Risks` when they have no content:
 
@@ -89,26 +78,25 @@ Executors start cold and read only the plan. Depth follows the request: a one-fi
 
 The plan is the agreed contract: executors never edit it and record progress in `history.md`. It stays a single `plan.md`.
 
+The plan is ready when no blocking decision is open, every path it lists as modified or as a reference exists and was read, every new file is marked as created, every library it uses is a project dependency or is added by the plan, and every claim about existing code rests on a file you read.
+
 `## Bootstrap` tells the executor what to load before coding. Include only the subsections that have entries:
 
 ```markdown
 ### Skills to load
 - `<skill-name>` — the paths or decisions this skill governs.
 
-### MCP tools to (re-)invoke before coding
-- Tool: `<full tool identifier>`
-  Args: `{ "param": "value" }`
-  Reason: why the executor must re-fetch instead of trusting a snapshot.
+### Context to refresh before coding
+- Source: `<full tool identifier and the args that identify the data>` or `<path or URL>`
+  Why: what the executor must confirm, and why a snapshot in the plan is not enough.
 
 ### Post-implementation validations
-- Tool: `<full tool identifier>`
-  Args: `{ "param": "value" }`
+- Check: `<full tool identifier and args, or command>`
   Compare against: what aspect of the implementation it validates.
 ```
 
-- Every MCP tool you used for context the executor needs goes under `MCP tools to (re-)invoke` with the same literal args. An embedded snapshot is no substitute: the re-fetch detects drift.
 - Every skill that `AGENTS.md` or any other agent instruction file at the project root ties to the affected paths goes under `Skills to load`.
-- Args are literal JSON the executor can copy. No placeholders — if you lack a value, research is incomplete.
+- Every external source whose current state the work depends on, such as an MCP tool, an API, or documentation, goes under `Context to refresh`, with the args you used when they identify the data. The refresh detects drift since planning.
 
 Refer to skills by name and to MCP tools by their full identifier as the harness exposes it, never by the UI of a specific harness.
 

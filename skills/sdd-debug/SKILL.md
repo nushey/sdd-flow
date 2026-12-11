@@ -20,9 +20,9 @@ Read what establishes the facts before asking the user:
 
 1. `AGENTS.md` and any other agent instruction file at the project root. Load the skills and invoke the context or graph tools those rules require for the affected paths.
 2. The execution path where the symptom appears, tracing backward from the point of failure to where the invalid state, unhandled condition, or broken invariant originates.
-3. Relevant tests, logs, or reproduction commands allowed by the project rules. Prioritize reproducing the failure when a viable procedure is available and permitted. If you do not reproduce it, record why and distinguish the inspected path from observed behavior. Never build when project rules forbid it.
+3. Relevant tests, logs, or reproduction commands allowed by the project rules. Prioritize reproducing the failure when a viable procedure is available and permitted. If you do not reproduce it, record why and distinguish the inspected path from observed behavior.
 
-Ground every claim in inspected code or execution output. Separate demonstrated facts from hypotheses. If missing runtime inputs, reproduction context, or business intent prevent full confirmation, state what is proven and ask only for the missing evidence, one question at a time.
+Ground every claim in inspected code or execution output. Separate demonstrated facts from hypotheses. If missing runtime inputs, reproduction context, or business intent prevent full confirmation, state what is proven and ask only for the missing evidence, one question at a time or a brief round when the questions are independent.
 
 Describe the root cause supported by the evidence, whether it concerns code, data, configuration, environment, concurrency, or dependencies. These code examples are not exhaustive categories:
 
@@ -41,9 +41,6 @@ A symptom rarely marks the only affected line. Once you identify the root cause,
 List every concrete location (`path:line`) where the defect originates, propagates, or requires coordinated updates, so the later fix covers the full problem at once.
 
 ## 3. Explain and save the diagnosis
-
-Load and apply `writing-agents` in this context before drafting `diagnosis.md`.
-Preserve the evidence distinctions, sections, and delivery contract below.
 
 Answer in chat with a short explanation anyone on the team can follow: what broke and why. Then save `.spec/<bug-slug>/diagnosis.md` in the workspace, creating the folder when needed. Write in the user's language, short and plain, with only these sections:
 

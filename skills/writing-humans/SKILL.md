@@ -6,8 +6,8 @@ description: >
   presentations. Apply proactively during relevant writing tasks, from a
   request or source material, without requiring an explicit invocation or an
   existing draft. Write clearly, naturally, precisely, and coherently while
-  preserving meaning, voice, and depth. For instructions and operational
-  content agents use to execute or coordinate work, use writing-agents.
+  preserving meaning, voice, and depth. For instructions agents execute, use
+  writing-agents.
 ---
 
 # Writing humans
@@ -21,9 +21,10 @@ serve the text's purpose and audience.
 Use this skill when the content serves a person's understanding, including
 README explanations, technical documentation, and explanations about agents.
 Choose by consumer and purpose, not author, file extension, or technical
-vocabulary. Instructions, plans, briefs, diagnoses, tasks, histories, and reports
-that agents consume to execute or coordinate work belong to `writing-agents`,
-even when a person also reviews them. In mixed documents, apply each skill to
+vocabulary. Instructions agents execute belong to `writing-agents`. Artifacts
+that a workflow produces with its own template, such as this plugin's plans,
+briefs, diagnoses, histories, and review reports, follow that workflow's
+contract. In mixed documents, apply each skill to
 the sections serving its purpose. Apply this skill within the requested writing
 task; it does not authorize additional documents or work.
 

@@ -4,7 +4,8 @@ description: >
   Mini-SDD kit: a lean spec-driven flow for a defined feature, bug fix, or
   refactor. Triggered by "/mini-sdd". Chains the core skills in order:
   sdd-plan, user approval, grouped execution with sdd-implement committing
-  each task, then sdd-acceptance-review and sdd-code-review. Reports the review
+  each task, then one reviewer subagent running sdd-acceptance-review and
+  sdd-code-review. Reports the review
   findings without a fix loop; the user decides what follows. Needs no
   registered subagent roles.
 ---
@@ -16,9 +17,6 @@ Close. This kit orders calls to the core skills and supplies their inputs; each
 core skill keeps its own contract. It does not refine the idea or fix review
 findings.
 
-Load and apply `writing-agents` in this context before writing history entries
-or delegation prompts.
-
 ## Requirements
 
 Check before writing anything. If one is missing, stop and tell the user which:
@@ -27,10 +25,9 @@ Check before writing anything. If one is missing, stop and tell the user which:
   (`git rev-parse --verify HEAD` succeeds).
 - `AGENTS.md` exists at the project root. The user provides it; never create or
   modify it.
-- The harness can delegate to an isolated subagent. `sdd-acceptance-review` and
-  `sdd-code-review` run only in one.
 
-No registered subagent roles are required.
+Subagents are optional and need no registered roles. When the harness cannot
+start one, every step runs in the current session.
 
 ## Setup
 
@@ -43,8 +40,8 @@ No registered subagent roles are required.
    - If the feature branch exists without a recorded base, ask the user for an explicit local commit or ref. Resolve it with `git rev-parse --verify <ref>^{commit}` and require `git merge-base --is-ancestor <hash> feature/<slug>` before recording it. Never infer the base from a remote, upstream, or first task commit.
 3. **Branch check (before the resume check):** the feature branch is `feature/<slug>`. Uncommitted changes under `.spec/<slug>/` are this flow's own progress; any other uncommitted change is foreign. Never stash, reset, or discard anything yourself.
    - Already on `feature/<slug>` → continue.
-   - On another branch with foreign changes → STOP and ask the user to commit or stash them; switching would carry them onto the feature branch.
-   - On another branch otherwise → check out `feature/<slug>`, creating it if missing. If git refuses, STOP and report its error.
+   - On another branch with foreign changes → stop and ask the user to commit or stash them; switching would carry them onto the feature branch.
+   - On another branch otherwise → check out `feature/<slug>`, creating it if missing. If git refuses, stop and report its error.
 4. **Resume check:** if `.spec/<slug>/plan.md` exists, do not rewrite it: skip
    planning and ask the user to approve the existing plan (Plan, step 2). Then
    continue from the recorded state:
@@ -67,13 +64,15 @@ No registered subagent roles are required.
 
 ## Group the tasks
 
-Group the pending tasks before executing them:
+Divide the pending tasks into groups by the context each one needs. Tasks that
+share a path in their `Files` lines or are linked by `Depends on` belong to the
+same group. Groups run one after another, ordered by their first task in the
+plan, and tasks keep plan order within a group, because each commit builds on
+the previous ones. Split a group too large for one context where its dependency
+chain can be cut.
 
-1. Put tasks that share a path in their `Files` lines, or that are linked by `Depends on`, in the same group.
-2. Merge contiguous small groups. A small group touches few files and makes a contained change; there is no numeric threshold.
-3. If a group is too large for a single context, split it at the points where the dependency chain can be cut. Each part starts with the earlier parts already committed.
-4. If all pending tasks form a single small group, execute it in the current session.
-5. Otherwise, run one isolated subagent per group, one after another, ordered by each group's first task in the plan. Within a group, tasks keep plan order.
+Run a group in the current session when it fits without crowding the context
+this kit still needs; otherwise delegate it to an isolated subagent.
 
 ## Choose model and effort
 
@@ -82,7 +81,7 @@ Choose each subagent's model and effort by level, never by model name:
 - By default, the subagent inherits the session's model and effort.
 - Use a lighter level only for mechanical groups: renames, configuration, documentation, or boilerplate that follows a reference.
 - Raise the effort for groups with complex logic, concurrency, or data migrations.
-- Reviews never run below the session's level.
+- The review never runs below the session's level.
 - The user's instructions take precedence.
 - If the harness does not let you set the subagent's model or effort, the subagent inherits the session's.
 
@@ -107,9 +106,27 @@ do not run later groups.
 ## Review
 
 1. Take `<end>` as the full hash of `HEAD` after execution.
-2. Load `sdd-acceptance-review` with `.spec/<slug>/plan.md` as the acceptance
-   source and `<base>..<end>` as the target, and `sdd-code-review` on the same
-   range. Both reports go to `.spec/<slug>/`.
+2. Start one isolated reviewer subagent for both reviews, so the implementation
+   work in this context does not bias them. It follows the Reviewer workflow of
+   `sdd-acceptance-review` and of `sdd-code-review` and writes both reports.
+   Pass concrete values:
+
+   ```text
+   Role: Reviewer for both reviews. Load the two skills below and follow the
+   Reviewer workflow of each yourself, writing both reports; do not spawn
+   another reviewer.
+   Project root: <absolute path>
+   Skill paths: <absolute paths to sdd-acceptance-review/SKILL.md and sdd-code-review/SKILL.md>
+   Original user query: <verbatim request that started this kit>
+   Review target: commit range <base>..<end>
+   Acceptance source: <absolute path to .spec/<slug>/plan.md>
+   Reports: <absolute paths to .spec/<slug>/acceptance-review.md and .spec/<slug>/code-review.md>
+   ```
+
+   Do not pass the implementer's conclusions as evidence. If the harness cannot
+   start a subagent, follow both Reviewer workflows in this session and state in
+   each report's limitations that the review was not isolated. Questions the
+   reviewer returns go to the user; relay the answers.
 3. Append this entry to `history.md`, numbering reviews from 1:
 
 ```markdown
