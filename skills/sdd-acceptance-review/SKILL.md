@@ -1,8 +1,10 @@
 ---
 name: sdd-acceptance-review
 description: >
-  Delegate verification of an implementation against a ticket, plan, or supplied
-  acceptance criteria to an isolated subagent. Prioritize the ticket when it
+  Verify an implementation against a ticket, plan, or supplied acceptance
+  criteria, and against business rules the system already establishes, in an
+  isolated subagent when the current context holds the implementation work.
+  Flag business decisions taken without agreement. Prioritize the ticket when it
   conflicts with the plan; ask for missing criteria when neither exists. Save
   acceptance-review.md under .spec/ without fixing the implementation.
   Use sdd-code-review for technical quality.
@@ -17,19 +19,16 @@ assigned the delegated reviewer role, follow the Reviewer workflow instead.
 Neither role fixes the implementation, creates branches, commits, or publishes
 changes. Writing the report is part of the review.
 
-In each role's own context, load and apply `writing-agents` before drafting
-delegation prompts or the review report. The delegated reviewer must load it
-itself. Preserve this skill's report template, evidence rules, and delivery contract.
-
-## Invoking agent: prepare and delegate
+## Invoking agent: prepare the review
 
 1. Establish the review target and requirements sources. Read the ticket and its
    acceptance criteria when available, and the plan when available. Review both
    if supplied; the ticket takes precedence where they conflict. If neither
    exists, use criteria already supplied by the user; if none were supplied,
    ask for them and wait before proceeding. Never invent criteria or infer them
-   from code. Resolve ambiguous scope or missing requirements one question at a
-   time, waiting for each answer.
+   from code. Resolve ambiguous scope or missing requirements with one question
+   at a time, or a brief round when the questions are independent, and wait for
+   the answers.
 2. For a plan with `AC-NNN` IDs whose `history.md` records a `## Base commit`,
    use `plan.md` and its `AC-NNN` IDs as the acceptance source and an explicit
    `<base>..<end>` commit range as the implementation target. Read the persisted
@@ -40,18 +39,22 @@ itself. Preserve this skill's report template, evidence rules, and delivery cont
 3. Resolve the report destination. When a plan exists, use its folder under
    `.spec/`; otherwise create `.spec/<topic>/` for this review, including
    `.spec/` when absent. The report is always `acceptance-review.md`.
-4. Prepare a self-contained prompt preserving the original query alongside the
-   refined request. Make the target, sources, and constraints explicit without
-   changing intent, adding requirements, or prescribing findings. Do not pass
-   the implementer's conclusions as evidence. Use the harness's native mechanism
-   to start one reviewer with a fresh context containing only this prompt and
-   require it to read this skill. No registered reviewer role is required.
-   If isolated delegation is unavailable, report that limitation and stop;
-   do not review in the invoking agent's context.
-5. Wait for the reviewer, then deliver its findings, compliance results,
-   limitations, and saved report path. Do not silently drop findings or turn
-   unverified behavior into a success claim. If information is missing, ask the
-   user, wait, and relay the answer to the reviewer.
+4. Choose where the review runs. When the current context holds the
+   implementation work or the implementer's conclusions, delegate to one
+   reviewer with a fresh context so they do not bias the review; otherwise
+   follow the Reviewer workflow here. To delegate, prepare a self-contained
+   prompt preserving the original query alongside the refined request. Make the
+   target, sources, and constraints explicit without changing intent, adding
+   requirements, or prescribing findings. Do not pass the implementer's
+   conclusions as evidence. Start the reviewer with the harness's delegation
+   mechanism and require it to read this skill; no registered reviewer role is
+   required. If delegation is needed but unavailable, follow the Reviewer
+   workflow here and state in the report's limitations that the review was not
+   isolated.
+5. Deliver the findings, compliance results, limitations, and saved report
+   path. Do not silently drop findings or turn unverified behavior into a
+   success claim. If a delegated reviewer returns a question, ask the user,
+   wait, and relay the answer.
 
 Pass concrete values in the delegation prompt:
 
@@ -64,6 +67,7 @@ Original user query: <verbatim query>
 Refined review request: <clear request preserving intent>
 Review target: <absolute file paths, uncommitted changes, or exact diff/commit range>
 Acceptance sources: <ticket, plan paths, and/or user-supplied criteria>
+History: <absolute path to the plan's history.md, when it exists>
 Relevant context: <applicable constraints and reference paths, when supplied>
 Report destination: <absolute path to acceptance-review.md in the resolved folder>
 ```
@@ -75,9 +79,9 @@ the prompt alone.
 ## Reviewer workflow
 
 Perform the review yourself; do not delegate again. If the target, requirements,
-or other required information are unclear or missing, return the specific question
-to the invoking agent and wait instead of assuming an answer or asking the user
-directly.
+or other required information are unclear or missing, do not assume an answer:
+as a delegated reviewer, return the specific question to the invoking agent and
+wait; otherwise ask the user.
 
 ### Establish requirements and inspect behavior
 
@@ -86,7 +90,15 @@ exist. Preserve their IDs; for prose requirements, cite the relevant passage
 without inventing additional criteria. Document conflicting plan points and
 evaluate compliance against the ticket for those conflicts. Do not treat a
 conflicting plan point as an additional binding requirement. Never infer
-requirements from the implementation.
+requirements from the implementation under review.
+
+Business rules the system already establishes also bind the change. For each
+business decision the change makes or touches, such as calculations, rounding,
+states and transitions, validations, permissions, defaults, and filters, find
+how the system already decides the same thing: the same entity, sibling flows,
+shared helpers, and project rules. Cite each established rule with `path:line`.
+It is a constraint unless the ticket, the plan, or a `Decisions` line in
+`history.md` without the assumed mark explicitly changes it.
 
 For a plan reviewed against a `<base>..<end>` range, keep plan criteria and the
 supplied commit range separate; developer reports and recorded AC statuses do
@@ -103,14 +115,19 @@ unrelated pre-existing issues.
 
 - Identify requested behavior that is missing or implemented incorrectly and
   plan points that were not implemented correctly.
-- Identify added business decisions unsupported by the request, criteria, or
-  confirmed existing rules: calculations, rounding, filters, defaults, caps,
-  fallbacks, and edge-case behavior.
+- Identify business decisions that contradict an established rule without the
+  ticket, the plan, or `history.md` agreeing to the change.
+- Identify business decisions the request, criteria, or established rules do
+  not support: calculations, rounding, filters, defaults, caps, fallbacks, and
+  edge-case behavior. A decision is agreed when the plan records it under
+  `Decisions and Risks`, which the user approved, or a `Decisions` line in
+  `history.md` records it without the assumed mark; any other was taken without
+  agreement.
 - Use tests as evidence of required behavior. Do not turn this into an evaluation
-  of internal test quality, Clean Code, or SOLID; those belong to code review.
+  of test quality or code design; those belong to code review.
 - Verify functionality with the smallest relevant executable check allowed by
-  project rules. Never build when forbidden. Record commands and results; code
-  inspection alone is not proof of successful execution.
+  project rules. Record commands and results; code inspection alone is not
+  proof of successful execution.
 
 Mark insufficiently evidenced behavior as not verified, rather than declaring it
 functional or defective. Tests and implementation do not create requirements.
@@ -185,6 +202,12 @@ values. Provide supporting evidence for `Met`, link the confirmed finding for
 `Not met`, and state the missing evidence for `Not verified`. Explain ticket
 precedence for conflicting plan points in their coverage evidence.
 
+In the Findings `Criteria` cell, a finding about a business decision reads
+`Established rule (<path:line>)` when it contradicts an established rule, or
+`Unagreed decision` when it was taken without agreement. These findings need
+the user's direction: the established rule or the new decision may be the
+intended one.
+
 Order findings by severity: `Critical`, `High`, `Medium`, `Low`. Number them
 `F-001`, `F-002`, and so on in report order. Each Findings row must have one matching
 Evidence subsection with the same ID.
@@ -196,4 +219,4 @@ Missing evidence and unresolved questions belong in Coverage and Limitations and
 open questions, not in the confirmed findings table.
 
 Return the compliance results, findings, limitations, and saved path to the
-invoking agent. Stop; corrections require a separate implementation request.
+invoking agent, or to the user when the review was not delegated. Stop; corrections require a separate implementation request.

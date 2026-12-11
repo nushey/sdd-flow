@@ -1,8 +1,9 @@
 ---
 name: sdd-code-review
 description: >
-  Delegate technical code review of files, changes, or a diff to an isolated
-  subagent. Evaluate code and test quality, reuse, project conventions, bugs,
+  Review the technical quality of files, changes, or a diff, in an isolated
+  subagent when the current context holds the implementation work. Evaluate
+  code and test quality, reuse, project conventions, bugs,
   security, and data integrity without fixing the implementation. Save
   code-review.md under .spec/. Use sdd-acceptance-review to verify requirements.
 ---
@@ -17,29 +18,30 @@ the Reviewer workflow instead.
 Neither role fixes the implementation, creates branches, commits, or publishes
 changes. Writing the report is part of the review.
 
-In each role's own context, load and apply `writing-agents` before drafting
-delegation prompts or the review report. The delegated reviewer must load it
-itself. Preserve this skill's report template, evidence rules, and delivery contract.
-
-## Invoking agent: prepare and delegate
+## Invoking agent: prepare the review
 
 1. Establish the exact review target: files, uncommitted changes, or the requested
-   diff/commit range. Resolve ambiguous scope with the user before delegation;
-   ask one question at a time and wait for the answer.
+   diff/commit range. Resolve ambiguous scope with the user before reviewing;
+   ask one question at a time, or a brief round when the questions are
+   independent, and wait for the answers.
 2. Resolve the report destination. When a plan exists for this work, use its
    folder under `.spec/`; otherwise create `.spec/<topic>/` for the review,
    including `.spec/` when absent. The report is always `code-review.md`.
-3. Prepare a self-contained review prompt without changing intent, adding
-   requirements, or prescribing findings. Preserve the original query alongside
-   the refined request. Do not pass the implementer's conclusions as evidence.
-4. Delegate to one reviewer using the harness's native mechanism, with a fresh
-   context containing only this prompt. Require it to read this skill. No
-   registered reviewer role is required. If isolated delegation is unavailable,
-   report the limitation and stop; do not review in the invoking agent's context.
-5. Wait for the reviewer, then deliver its findings, coverage limitations, and
-   saved report path. Do not silently drop findings or turn unverified behavior
-   into a success claim. If information is missing, ask the user, wait, and relay
-   the answer to the reviewer.
+3. Choose where the review runs. When the current context holds the
+   implementation work or the implementer's conclusions, delegate to one
+   reviewer with a fresh context so they do not bias the review; otherwise
+   follow the Reviewer workflow here. To delegate, prepare a self-contained
+   review prompt without changing intent, adding requirements, or prescribing
+   findings. Preserve the original query alongside the refined request. Do not
+   pass the implementer's conclusions as evidence. Start the reviewer with the
+   harness's delegation mechanism and require it to read this skill; no
+   registered reviewer role is required. If delegation is needed but
+   unavailable, follow the Reviewer workflow here and state in the report's
+   limitations that the review was not isolated.
+4. Deliver the findings, coverage limitations, and saved report path. Do not
+   silently drop findings or turn unverified behavior into a success claim. If
+   a delegated reviewer returns a question, ask the user, wait, and relay the
+   answer.
 
 Pass concrete values in the delegation prompt:
 
@@ -61,8 +63,9 @@ of actual files and behavior.
 ## Reviewer workflow
 
 Perform the review yourself; do not delegate again. If scope or required
-information is unclear, return the specific question to the invoking agent and
-wait instead of assuming an answer or asking the user directly.
+information is unclear, do not assume an answer: as a delegated reviewer,
+return the specific question to the invoking agent and wait; otherwise ask the
+user.
 
 ### Research the implementation
 
@@ -79,13 +82,23 @@ similar-looking code alone is insufficient.
 
 ### Evaluate technical quality
 
-| Area | Evaluation |
-|---|---|
-| Clean Code | Abstraction quality, simplicity, DRY, readable names and control flow, focused methods, method size, and parameter count. Explain concrete complexity rather than imposing arbitrary numerical limits. |
-| SOLID | Evaluate SRP and whether the actual scenario warrants OCP or ISP. Identify the mixed responsibility, extension scenario, or interface obligation affected. Do not demand abstractions, layers, or speculative extensibility solely to satisfy a principle. |
-| Tests | Evaluate meaningful behavioral assertions and FIRST: fast, independent, repeatable, self-validating, and timely. Check setup clarity, isolation, mocks, and whether tests detect the relevant failure instead of mirroring implementation details. Do not claim when a test was written without evidence. |
-| Reuse and conventions | Verify reuse of applicable existing logic/components and adherence to system patterns, standards, formatting, and practices. |
-| Bugs, security, and data integrity | Report demonstrated defects within the target's affected flow, with the input, caller, or execution evidence and its consequence. Do not expand into a general audit or invent hypothetical defenses. |
+Report the problems that matter for this change, judged against the project's
+rules and the surrounding code:
+
+- **Bugs, security, and data integrity:** demonstrated defects within the
+  target's affected flow, with the input, caller, or execution evidence and its
+  consequence. Do not expand into a general audit or invent hypothetical
+  defenses.
+- **Design and readability:** complexity, duplication, unclear names or control
+  flow, and mixed responsibilities that make the change harder to understand or
+  modify. Explain the concrete cost; do not demand abstractions, layers, or
+  extensibility the current problem does not need, or impose numeric limits.
+- **Tests:** whether tests assert the relevant behavior and would detect its
+  failure, and whether they are isolated and repeatable rather than mirroring
+  implementation details. Do not claim when a test was written without evidence.
+- **Reuse and conventions:** existing logic or components the change should
+  have reused, and departures from the project's patterns, standards, and
+  formatting.
 
 Distinguish meaningful literals from unexplained numbers or strings encoding
 domain rules or repeated contracts; do not demand a constant for every literal.
@@ -93,7 +106,7 @@ Evaluate comments against explicit project or review instructions, including
 documentation requirements, rather than assuming a universal no-comments rule.
 
 Use the smallest relevant executable checks allowed by the project when needed
-to verify a finding. Never build when forbidden. Record commands and results;
+to verify a finding. Record commands and results;
 static inspection is not proof of successful execution. Do not add acceptance
 criteria.
 
@@ -165,5 +178,6 @@ checks and limitations; do not claim the entire system is correct. Missing
 evidence and unresolved questions belong in Limitations and open questions,
 not in the confirmed findings table.
 
-Return the findings, limitations, and saved path to the invoking agent. Stop;
+Return the findings, limitations, and saved path to the invoking agent, or to
+the user when the review was not delegated. Stop;
 corrections require a separate implementation request.

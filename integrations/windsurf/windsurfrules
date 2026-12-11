@@ -25,9 +25,9 @@ skills and supplies their inputs; each core skill keeps its own contract.
   execution with `sdd-implement` → both reviews → Close. It reports the review
   findings without fixing them; the user decides what follows.
 
-A single small group of tasks runs in the current session; otherwise each group
-runs in its own isolated subagent, one after another, in plan order. Both
-reviews run in isolated subagents. No registered subagent roles are required.
+Groups of tasks run one after another, in plan order: a group that fits runs in
+the current session, a larger one in its own isolated subagent. One isolated
+reviewer subagent runs both reviews. No registered subagent roles are required.
 
 ## Hard rules
 

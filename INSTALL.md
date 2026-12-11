@@ -85,13 +85,13 @@ A few notes:
 - Claude Code honors `$CLAUDE_CONFIG_DIR`, Codex honors `$CODEX_HOME`, and Opencode and Windsurf/Devin honor `$XDG_CONFIG_HOME`.
 - On Windows, `~` is your user profile, and Windsurf/Devin global files go to `%APPDATA%\devin\`.
 - Windsurf/Devin also gets `.devin/rules/sdd.md` and `.windsurfrules` on local installs. Subagents need **Subagents (Preview)** turned on in its settings.
-- `universal` is for any other Agent Skills client (Cline, Roo Code, Goose, Amp, Zed, and others). `/sdd` and `/mini-sdd` run there too, as long as the client can start subagents.
+- `universal` is for any other Agent Skills client (Cline, Roo Code, Goose, Amp, Zed, and others). `/sdd` and `/mini-sdd` run there too; subagents keep the review apart from the implementation.
 
 ## Before using `/sdd` or `/mini-sdd`
 
 - Add an `AGENTS.md` at the project root. sdd-flow reads it as the project's rules and never creates it. A global install doesn't change this: each project needs its own.
 - Work in a git repository with at least one commit. No remote or GitHub CLI is needed.
-- Use a client that can start subagents. Both reviews run in a subagent, and a larger plan runs one subagent per group of tasks. No registered subagent roles are needed.
+- Prefer a client that can start subagents. The review runs in one, apart from the implementation, and a group of tasks too large for the session runs in its own. Without subagents, every step runs in the session. No registered subagent roles are needed.
 
 ## Updating
 
