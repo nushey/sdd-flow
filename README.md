@@ -10,7 +10,7 @@
 
 ---
 
-sdd-flow gives your coding agent a structured way to work. Before writing code, it saves the spec or plan under `.spec/`, then hands each phase to a subagent that starts with a clean context. Every agent follows your project's `AGENTS.md` (and `CLAUDE.md` if present). Nothing is pushed: every flow ends with local commits or local changes.
+sdd-flow gives your coding agent a structured way to work. Before writing code, it saves a plan under `.spec/`. Larger pieces of work and the reviews go to subagents that start with a clean context. Every agent follows your project's `AGENTS.md` and any other agent instruction file at the root, such as `CLAUDE.md`. Nothing is pushed: every flow ends with local commits or local changes.
 
 ## Install
 
@@ -28,7 +28,7 @@ curl -fsSL https://raw.githubusercontent.com/nushey/sdd-flow/main/scripts/instal
 
 The installer asks whether to install for the current project or for your user, and which clients to set up: Claude Code, Gemini CLI, Codex, Opencode, Kilo Code, Cursor, Windsurf/Devin, Antigravity, GitHub Copilot, or any other Agent Skills client.
 
-For Codex, use the installer above and select Codex to install the skills and native agent roles together.
+For Codex, use the installer above and select Codex.
 
 You can also use the native plugins for these clients:
 
@@ -41,12 +41,12 @@ You can also use the native plugins for these clients:
 
 | Command | What it does |
 |---------|--------------|
-| `/sdd <feature>` | Full flow for large features: scope, design, tasks, implementation, and verification. |
-| `/mini-sdd <change>` | Short flow for small features, fixes, and refactors: one plan, one developer subagent. |
+| `/sdd <feature>` | Full flow: refines the idea if needed, plans, implements with one commit per task, reviews, and fixes what the reviews flag in up to three rounds. |
+| `/mini-sdd <change>` | Lean flow for a defined feature, fix, or refactor: plans, implements with one commit per task, and reviews. Reports the findings without fixing them. |
 | `/sharp-me <idea>` | Questions and refines an idea until it is well defined. Saves `brief.md`. |
 | `/sdd-plan <request>` | Writes an implementation plan without touching code. Saves `plan.md`. |
 | `/sdd-debug <issue>` | Finds and proves the root cause of a failure. Saves `diagnosis.md`. |
-| `/sdd-implement <plan>` | Implements a plan, in full or in part, and logs progress in `history.md`. Does not commit. |
+| `/sdd-implement <plan>` | Implements a plan, in full or in part, and logs progress in `history.md`. Commits only when a kit asks it to. |
 | `/sdd-code-review <request>` | Reviews code quality, tests, conventions, bugs, and security in a separate subagent. Saves `code-review.md`. |
 | `/sdd-acceptance-review <request>` | Checks the implementation against the ticket, the plan, or criteria you give it, in a separate subagent. Saves `acceptance-review.md`. |
 | `/writing-agents <request or text>` | Writes or improves instructions for agents without changing their behavior. |
@@ -54,27 +54,40 @@ You can also use the native plugins for these clients:
 
 The standalone skills chain together if you want: `sharp-me` or `sdd-debug` → `sdd-plan` → `sdd-implement` → `sdd-code-review` and `sdd-acceptance-review`. All of them save their output under `.spec/<name>/`. Neither review fixes code. The writing skills also apply by themselves during writing tasks, without you calling them.
 
-## How `/sdd` works
+`/sdd` and `/mini-sdd` are kits: they run that chain for you, in order, and pass each skill what it needs.
 
-1. **Triage**: you agree on scope with the agent (`intake.md`).
-2. **Init**: acceptance criteria with stable IDs (`scope.md`).
-3. **Design and tasks**: technical design and one file per task (`design.md`, `tasks/`).
-4. **Implement**: one subagent per task, one commit per task.
-5. **Verify**: tests run, and the diff goes through the acceptance review (against `scope.md` and the tasks) and the code review. An unmet or unverified criterion, or a Critical or High finding, starts a fix round, up to three. On success, the spec is committed locally.
+## How the kits work
 
-`/mini-sdd` skips most of this: the agent writes a plan, waits for your approval, and a single subagent implements and verifies it. Before starting, it saves the base commit in `history.md`. Mini-SDD doesn't run an acceptance review by itself; to get one, pass the plan and the commit range:
+`/sdd` runs these steps:
 
-```text
-/sdd-acceptance-review Check acceptance against .spec/<slug>/plan.md (all AC-NNN IDs) for <base>..<end>.
-```
+1. **Setup**: creates the `feature/<slug>` branch and saves the base commit in `.spec/<slug>/history.md`.
+2. **Refine**: if the idea has no clear outcome or scope, and there is no `brief.md` or `diagnosis.md` yet, `sharp-me` refines it into `brief.md`.
+3. **Plan**: `sdd-plan` writes `plan.md`. Nothing runs until you approve it.
+4. **Implement**: tasks that share files or depend on each other are grouped. A small plan runs in the current session; otherwise each group goes to its own subagent, one after another. `sdd-implement` commits each task with an `SDD-Task:` trailer, so an interrupted run picks up where it stopped.
+5. **Review**: `sdd-acceptance-review` checks the commits made since the base commit against the plan's criteria, and `sdd-code-review` reviews the same range.
+6. **Fix**: an unmet criterion, or a Critical or High finding, starts a fix round with `sdd-implement`, and both reviews run again. There are at most three rounds. A criterion that couldn't be verified doesn't start a round; it goes in the final report.
+7. **Close**: commits `.spec/<slug>/` unless git ignores it, and reports the results.
 
-`<base>` is the hash saved in `history.md`, and `<end>` is the last commit you want reviewed.
+`/mini-sdd` runs the same steps without Refine and Fix. It reports the review findings, and you decide what to do with them.
+
+By default, subagents inherit the session's model and effort. The kits use a lighter level only for mechanical work, such as renames or documentation, raise the effort for complex logic, concurrency, or data migrations, and never run the reviews below the session's level. Your instructions take precedence.
 
 ## Requirements for `/sdd` and `/mini-sdd`
 
 - An `AGENTS.md` at the project root with your rules and conventions. sdd-flow never creates it.
 - A git repository with at least one commit.
-- Python 3.11+ for the `/sdd` checker.
+- A client that can start subagents, since both reviews run in a subagent. No registered subagent roles are needed, so the kits also run on a `universal` install.
+
+## Upgrading from 0.10.x
+
+Version 0.11.0 replaces the old `/sdd` pipeline (`intake.md`, `scope.md`, `design.md`, `tasks/`, `tasks.index.md`) and its role subagents with the kits above. A spec started in the old format can't be resumed with the new version. Finish it with sdd-flow 0.10.x, for example by installing the last 0.10 release:
+
+```bash
+git clone --branch v0.10.6 https://github.com/nushey/sdd-flow
+bash sdd-flow/scripts/install.sh
+```
+
+The new installer removes the role subagents that earlier versions installed (`sdd-init`, `sdd-tech-lead`, `sdd-developer`, `sdd-verifier`, and `mini-sdd-developer`), but only from folders whose `.sdd-flow-manifest` lists them.
 
 ## License
 

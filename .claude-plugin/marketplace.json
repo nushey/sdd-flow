@@ -1,6 +1,6 @@
 {
   "name": "sdd-flow",
-  "description": "Spec-driven development workflows powered by specialized AI agents for planning, implementation, verification, and code review.",
+  "description": "Spec-driven development skills for AI coding agents: refine, plan, implement, and review changes, alone or chained by the SDD and Mini-SDD kits.",
   "owner": {
     "name": "Nahuel Zeballos",
     "email": "zeballosnahuelfd@gmail.com"
@@ -9,7 +9,7 @@
     {
       "name": "sdd-flow",
       "source": "./",
-      "description": "Spec-Driven Development flow: Init, Tech Lead, Developer, Verifier subagents coordinated via the .spec/ folder",
+      "description": "Spec-Driven Development: core skills to refine, plan, implement, and review, chained by the SDD and Mini-SDD kits through the .spec/ folder",
       "version": "0.10.6"
     }
   ]
