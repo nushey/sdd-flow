@@ -1,5 +1,5 @@
 {
   "name": "sdd-flow",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Spec-Driven Development skills — core skills to refine, plan, implement, and review changes, plus the SDD and Mini-SDD kits that chain them. No registered subagent roles; harness-neutral so it works with Claude Code, Gemini CLI, Codex, and any agent that reads AGENTS.md."
 }
