@@ -120,6 +120,7 @@ do not run later groups.
    Original user query: <verbatim request that started this kit>
    Review target: commit range <base>..<end>
    Acceptance source: <absolute path to .spec/<slug>/plan.md>
+   History: <absolute path to .spec/<slug>/history.md>
    Reports: <absolute paths to .spec/<slug>/acceptance-review.md and .spec/<slug>/code-review.md>
    ```
 
@@ -145,7 +146,9 @@ Do not fix the findings; report them at Close and let the user decide.
    `docs(<slug>): record spec artifacts`.
 2. Report to the user: the plan path, the commit per task, the review results
    with their report paths, every `Not met` and `Not verified` criterion, every
-   finding, and any blocker.
+   finding, and any blocker. List first the acceptance findings marked
+   `Established rule` or `Unagreed decision`: each needs the user to keep the
+   decision or align it with the rule.
 
 No step pushes, opens or updates pull requests, merges, or modifies remotes.
 Publishing is a separate action the user takes outside this kit.

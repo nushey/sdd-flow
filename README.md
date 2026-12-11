@@ -64,8 +64,8 @@ The standalone skills chain together if you want: `sharp-me` or `sdd-debug` → 
 2. **Refine**: if the idea has no clear outcome or scope, and there is no `brief.md` or `diagnosis.md` yet, `sharp-me` refines it into `brief.md`.
 3. **Plan**: `sdd-plan` writes `plan.md`. Nothing runs until you approve it.
 4. **Implement**: tasks that share files or depend on each other are grouped, and the groups run one after another. A group that fits runs in the current session; a larger one goes to its own subagent. `sdd-implement` commits each task with an `SDD-Task:` trailer, so an interrupted run picks up where it stopped.
-5. **Review**: one reviewer subagent checks the commits made since the base commit against the plan's criteria with `sdd-acceptance-review`, and reviews the same range with `sdd-code-review`. It writes both reports.
-6. **Fix**: an unmet criterion, or a Critical or High finding, starts a fix round with `sdd-implement`, and both reviews run again. There are at most three rounds. A criterion that couldn't be verified doesn't start a round; it goes in the final report.
+5. **Review**: one reviewer subagent checks the commits made since the base commit against the plan's criteria and the business rules the system already applies with `sdd-acceptance-review`, and reviews the same range with `sdd-code-review`. It writes both reports.
+6. **Fix**: a business decision that contradicts an existing rule, or that nobody agreed to, waits for you to keep it or align it. An unmet criterion, a Critical or High finding, or a decision you chose to align starts a fix round with `sdd-implement`, and both reviews run again. There are at most three rounds. A criterion that couldn't be verified doesn't start a round; it goes in the final report.
 7. **Close**: commits `.spec/<slug>/` unless git ignores it, and reports the results.
 
 `/mini-sdd` runs the same steps without Refine and Fix. It reports the review findings, and you decide what to do with them.

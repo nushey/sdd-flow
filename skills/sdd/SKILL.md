@@ -130,6 +130,7 @@ do not run later groups.
    Original user query: <verbatim request that started this kit>
    Review target: commit range <base>..<end>
    Acceptance source: <absolute path to .spec/<slug>/plan.md>
+   History: <absolute path to .spec/<slug>/history.md>
    Reports: <absolute paths to .spec/<slug>/acceptance-review.md and .spec/<slug>/code-review.md>
    ```
 
@@ -145,15 +146,26 @@ do not run later groups.
 - Range: <base>..<end>
 - Acceptance: <Met, Not met, and Not verified counts>; <IDs not met or not verified>
 - Code review: <finding counts by severity>; <IDs of Critical and High findings>
+- Decisions: <finding ID>: keep | align — <the user's reason>, for each business-decision finding
 - Fix round: <r>/3 — <report file> <finding ID>: <one-line summary>, for each triggering finding
 ```
 
 ## Fix loop
 
+First settle the business-decision findings: acceptance findings whose
+`Criteria` reads `Established rule (<path:line>)` or `Unagreed decision`. At any
+severity, they wait for the user's direction, because the established rule or
+the new decision may be the intended one. Present each one the `Decisions` line
+does not answer yet, with its evidence, ask
+the user whether to keep the decision or align it with the rule, and record the
+answers on the `Decisions` line of the latest `## Review` entry. A kept decision
+is agreed and needs no fix.
+
 A review triggers a fix round when the acceptance review marks a criterion
-`Not met`, or either review reports a Critical or High finding. A `Not verified`
-criterion triggers no round; report it at Close. When the latest review
-triggers no round, go to Close. Otherwise:
+`Not met`, either review reports a Critical or High finding other than a kept
+decision, or the user chose to align a decision. A `Not verified` criterion
+triggers no round; report it at Close. When the latest review triggers no
+round, go to Close. Otherwise:
 
 1. Count the `Fix round` lines in `history.md`; the count persists across
    sessions. With 3 rounds recorded, start no fourth round: go to Close and
@@ -168,7 +180,8 @@ triggers no round, go to Close. Otherwise:
    by ID and report path. Supply point key `fix-<r>`, choose the execution
    mode, model, and effort as for a group, and supply the other inputs listed
    in Execute, including the full test suite clarification. A blocker stops the
-   kit as in Execute.
+   kit as in Execute. Pass the user's answers on the `Decisions` line as
+   clarifications.
 5. Repeat Review, then this step.
 
 ## Close

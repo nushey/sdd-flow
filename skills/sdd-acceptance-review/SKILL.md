@@ -2,8 +2,9 @@
 name: sdd-acceptance-review
 description: >
   Verify an implementation against a ticket, plan, or supplied acceptance
-  criteria, in an isolated subagent when the current context holds the
-  implementation work. Prioritize the ticket when it
+  criteria, and against business rules the system already establishes, in an
+  isolated subagent when the current context holds the implementation work.
+  Flag business decisions taken without agreement. Prioritize the ticket when it
   conflicts with the plan; ask for missing criteria when neither exists. Save
   acceptance-review.md under .spec/ without fixing the implementation.
   Use sdd-code-review for technical quality.
@@ -66,6 +67,7 @@ Original user query: <verbatim query>
 Refined review request: <clear request preserving intent>
 Review target: <absolute file paths, uncommitted changes, or exact diff/commit range>
 Acceptance sources: <ticket, plan paths, and/or user-supplied criteria>
+History: <absolute path to the plan's history.md, when it exists>
 Relevant context: <applicable constraints and reference paths, when supplied>
 Report destination: <absolute path to acceptance-review.md in the resolved folder>
 ```
@@ -88,7 +90,15 @@ exist. Preserve their IDs; for prose requirements, cite the relevant passage
 without inventing additional criteria. Document conflicting plan points and
 evaluate compliance against the ticket for those conflicts. Do not treat a
 conflicting plan point as an additional binding requirement. Never infer
-requirements from the implementation.
+requirements from the implementation under review.
+
+Business rules the system already establishes also bind the change. For each
+business decision the change makes or touches, such as calculations, rounding,
+states and transitions, validations, permissions, defaults, and filters, find
+how the system already decides the same thing: the same entity, sibling flows,
+shared helpers, and project rules. Cite each established rule with `path:line`.
+It is a constraint unless the ticket, the plan, or a `Decisions` line in
+`history.md` explicitly changes it.
 
 For a plan reviewed against a `<base>..<end>` range, keep plan criteria and the
 supplied commit range separate; developer reports and recorded AC statuses do
@@ -105,9 +115,13 @@ unrelated pre-existing issues.
 
 - Identify requested behavior that is missing or implemented incorrectly and
   plan points that were not implemented correctly.
-- Identify added business decisions unsupported by the request, criteria, or
-  confirmed existing rules: calculations, rounding, filters, defaults, caps,
-  fallbacks, and edge-case behavior.
+- Identify business decisions that contradict an established rule without the
+  ticket, the plan, or `history.md` agreeing to the change.
+- Identify business decisions the request, criteria, or established rules do
+  not support: calculations, rounding, filters, defaults, caps, fallbacks, and
+  edge-case behavior. A decision is agreed when the plan records it under
+  `Decisions and Risks` or a `Decisions` line in `history.md` records it; any
+  other was taken without agreement.
 - Use tests as evidence of required behavior. Do not turn this into an evaluation
   of test quality or code design; those belong to code review.
 - Verify functionality with the smallest relevant executable check allowed by
@@ -186,6 +200,12 @@ its ID or citing its passage. Use only `Met`, `Not met`, or `Not verified` as st
 values. Provide supporting evidence for `Met`, link the confirmed finding for
 `Not met`, and state the missing evidence for `Not verified`. Explain ticket
 precedence for conflicting plan points in their coverage evidence.
+
+In the Findings `Criteria` cell, a finding about a business decision reads
+`Established rule (<path:line>)` when it contradicts an established rule, or
+`Unagreed decision` when it was taken without agreement. These findings need
+the user's direction: the established rule or the new decision may be the
+intended one.
 
 Order findings by severity: `Critical`, `High`, `Medium`, `Low`. Number them
 `F-001`, `F-002`, and so on in report order. Each Findings row must have one matching
