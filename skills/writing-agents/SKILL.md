@@ -2,11 +2,12 @@
 name: writing-agents
 description: >
   Create and revise instructions and operational content that agents use to
-  execute or coordinate work: AGENTS.md, CLAUDE.md, SKILL.md, prompts, plans,
-  briefs, diagnoses, tasks, histories, and reports. Apply proactively during
-  relevant writing tasks, without requiring an explicit invocation or an
-  existing draft. Preserve requirements, behavior, and evidence. For content
-  intended for people to understand, use writing-humans.
+  execute or coordinate work: AGENTS.md and other agent instruction files,
+  SKILL.md, prompts, plans, briefs, diagnoses, tasks, histories, and reports.
+  Apply proactively during relevant writing tasks, without requiring an
+  explicit invocation or an existing draft. Preserve requirements, behavior,
+  and evidence. For content intended for people to understand, use
+  writing-humans.
 ---
 
 # Writing agents

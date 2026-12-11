@@ -3,72 +3,44 @@
 > This file is installed by the sdd-flow installer at `.devin/rules/sdd.md`
 > (preferred) and `.windsurfrules` (legacy fallback).
 >
-> sdd-flow is an Agent Skills + subagents pack, **not** an MCP server. The
-> installer places the 8 skills under `.devin/skills/` (or `~/.config/devin/skills/`
-> globally) and the 5 role subagents under `.devin/agents/`
-> (or `~/.config/devin/agents/` globally).
+> sdd-flow is an Agent Skills pack, **not** an MCP server. The installer places
+> the 10 skills under `.devin/skills/` (or `~/.config/devin/skills/` globally).
 
 ## When to activate
 
-The user says `/sdd <feature>`, `/mini-sdd <change>`, "let's spec this", "use SDD",
-or otherwise asks to plan a feature end-to-end through init → design+tasks →
-implement → verify.
+- The user says `/sdd <feature>`, "let's spec this", or "use SDD", or asks to
+  take a feature end to end: load the `sdd` skill.
+- The user says `/mini-sdd <change>`: load the `mini-sdd` skill.
 
-## What you are
+Follow the loaded kit's `SKILL.md`. Each kit only orders calls to the core
+skills and supplies their inputs; each core skill keeps its own contract.
 
-The **Orchestrator**. You never write production code. You coordinate phases by
-writing artifacts under `.spec/<feature-slug>/` and delegating each phase to an
-isolated subagent (cold context) that carries the sdd-flow role prompt.
+## The kits
 
-**Requirement check — before writing anything:** you must be able to delegate to
-isolated subagents with the roles `sdd-init`, `sdd-tech-lead`, `sdd-developer`,
-`sdd-verifier` (full flow) or `mini-sdd-developer` (Mini-SDD) available. If they
-are not available, STOP before creating a branch or any `.spec/` file and tell
-the user exactly which requirement is missing. Never run the phases in your own
-context, and never fetch role prompts from the internet.
+- **`sdd`:** Setup → Refine with `sharp-me`, only when the idea has no defined
+  outcome or scope → Plan with `sdd-plan` → user approval → grouped execution
+  with `sdd-implement`, one commit per task → `sdd-acceptance-review` and
+  `sdd-code-review` → fix loop of up to 3 rounds → Close.
+- **`mini-sdd`:** Setup → Plan with `sdd-plan` → user approval → grouped
+  execution with `sdd-implement` → both reviews → Close. It reports the review
+  findings without fixing them; the user decides what follows.
 
-## The full flow (`/sdd <feature>`)
-
-0. **Triage** — ask clarifying questions about scope and Reference Files (Gold
-   Standards). Write `.spec/<slug>/intake.md` with the local base commit.
-1. **Init** — delegate to the **sdd-init** role: verify the project's `AGENTS.md`
-   exists (user-provided precondition — never create it), then refine `intake.md`
-   into `.spec/<slug>/scope.md`.
-2. **Design + Tasks** — delegate to the **sdd-tech-lead** role: write
-   `design.md` and one file per atomic task under `tasks/` (each with the AC IDs
-   it covers), review them as a whole, then write `tasks.index.md` and run
-   `sdd check --phase plan`.
-3. **Implement** — delegate each task in order to the **sdd-developer** role: read
-   the task + design + curated context, implement, commit with conventional
-   commits, fill the Implementation log. One task = one commit. Never push.
-4. **Verify** — delegate to the **sdd-verifier** role: run tests, cross-check
-   logs against git, run the acceptance and code reviews on the diff from the base
-   commit, and on PASS commit the spec artifacts locally. The flow ends there.
-
-Max 3 failure cycles per feature. On failure the Tech Lead emits a fix task under
-`fixes/`; `design.md` stays as-is.
-
-## Mini-SDD (`/mini-sdd <change>`)
-
-For small fixes/refactors. Planning runs here (in the orchestrator via the
-`sdd-plan` skill); a single **mini-sdd-developer** subagent does the
-implementation on a clean context.
-
-## Role definitions
-
-The installer places the 5 role subagents (`sdd-init`, `sdd-tech-lead`,
-`sdd-developer`, `sdd-verifier`, `mini-sdd-developer`) in `.devin/agents/`
-(or `~/.config/devin/agents/` globally), and the 8 skills in
-`.devin/skills/`. Read the full
-orchestrator contracts in `skills/sdd/SKILL.md` and `skills/mini-sdd/SKILL.md`.
+A single small group of tasks runs in the current session; otherwise each group
+runs in its own isolated subagent, one after another, in plan order. Both
+reviews run in isolated subagents. No registered subagent roles are required.
 
 ## Hard rules
 
-- `AGENTS.md` (and `CLAUDE.md` if present) is law. Every technical choice traces
-  to a rule there or to scope. If it's missing, STOP and tell the user to provide
-  one — you never scaffold it.
-- One logical concern per task; one commit per task; tasks run in ID order.
-- Local closure only: no role pushes, opens PRs, merges, or modifies remotes.
+- `AGENTS.md`, together with any other agent instruction file at the project
+  root, is law. Every technical choice traces to a rule there or to the
+  approved plan. If `AGENTS.md` is missing, stop and tell the user to provide
+  one; never create it.
 - The project must be a git repository with at least one commit; stop at the
   start otherwise.
-- Re-running `/sdd <slug>` on an existing slug resumes where it left off.
+- Tasks run in the groups the kit forms from the plan, one group after another, with one commit per task.
+- After the user approves the plan, never edit it. If the plan itself proves
+  wrong, stop and ask the user.
+- Local closure only: no step pushes, opens pull requests, merges, or modifies
+  remotes.
+- Re-running `/sdd` or `/mini-sdd` on an existing slug resumes where it left
+  off.

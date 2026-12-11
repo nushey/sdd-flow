@@ -5,7 +5,7 @@ description: >
   the user asks to plan a change, design an approach before coding, or break
   an epic into reviewable tasks. Reads a sharp-me brief or an sdd-debug
   diagnosis as input when one applies. Stop after the plan. Also loaded by
-  mini-sdd as its planner.
+  other skills as their planner.
 ---
 
 # sdd-plan
@@ -18,7 +18,7 @@ operational handoff. Preserve this skill's plan format and delivery contract.
 ## Modes
 
 - **Standalone** (the user asks for a plan): save the plan to `.spec/<plan-name>/plan.md`, using a name that identifies the plan, then return its path and stop. Create the folder when needed.
-- **Mini-SDD** (loaded by `mini-sdd`): write the plan to the `.spec/<slug>/plan.md` path the flow provides and return control to `mini-sdd`. Approval and execution belong to that flow.
+- **Loaded by another skill** (the calling skill provides a plan path): write the plan to that path and return control to the calling skill. Approval and execution belong to that skill.
 
 Both modes write the same plan format.
 
@@ -32,7 +32,7 @@ From a diagnosis, preserve the distinction between demonstrated causes, pending 
 
 Before asking anything, read what answers questions for you:
 
-1. `AGENTS.md` and `CLAUDE.md` at the project root — conventions, testing setup, forbidden patterns, and skills the project declares for specific paths.
+1. `AGENTS.md` and any other agent instruction file at the project root — conventions, testing setup, forbidden patterns, and skills the project declares for specific paths.
 2. The affected area only, with precise searches. Do not scan the whole repository.
 3. Existing implementations to reuse or imitate: helpers, base classes, similar features already shipped. Note the dominant pattern of the module and plan inside it.
 4. Current documentation through any available MCP tool when the change depends on a library or external system.
@@ -51,7 +51,6 @@ Recommendation: <your answer and why>. Alternative: <the option you ruled out an
 - If the user names a file you did not read, read it before continuing.
 - If the user says "just infer it", adopt your recommendations and record each one as an assumed decision in the plan.
 - A plan is ready only when no blocking decision is open. Known risks may stay documented; blocking decisions never pass to the implementer.
-- In Mini-SDD mode, if the change needs more than a handful of questions or more than ~5 tasks to become unambiguous, say so and recommend the full `/sdd` flow instead.
 
 ## 3. Verify before writing
 
@@ -75,6 +74,7 @@ Executors start cold and read only the plan. Depth follows the request: a one-fi
 ## Approach
 ## Tasks
 1. **<Task title>**: <what to do>
+   - Depends on: <task numbers>
    - Covers: AC-001
    - Files: path/to/file (modify | create)
    - Reference: path/to/reference.ext
@@ -84,10 +84,10 @@ Executors start cold and read only the plan. Depth follows the request: a one-fi
 - **Objective** — the goal, and what is explicitly out of scope when that is not obvious.
 - **Acceptance Criteria** — observable, testable, each with a stable ID: three digits, never renumbered or reused.
 - **Approach** — how it fits the existing architecture, what it reuses, and the reference files to imitate.
-- **Tasks** — ordered; each one is a committable unit with the files it touches. Name a `Reference:` when one exists. Every AC is covered by at least one task, and no task covers an unknown ID.
+- **Tasks** — ordered; each one is a committable unit with the files it touches. Name a `Reference:` when one exists. `Depends on:` is optional: list it when the task needs another task's output. Every AC is covered by at least one task, and no task covers an unknown ID.
 - **Decisions and Risks** — decisions taken (and whether the user confirmed them or they were assumed), plus known non-blocking risks.
 
-The plan is the agreed contract: executors never edit it and record progress in `history.md`. It stays a single `plan.md` — no `scope.md`, `design.md`, or `tasks.index.md`.
+The plan is the agreed contract: executors never edit it and record progress in `history.md`. It stays a single `plan.md`.
 
 `## Bootstrap` tells the executor what to load before coding. Include only the subsections that have entries:
 
@@ -96,23 +96,23 @@ The plan is the agreed contract: executors never edit it and record progress in 
 - `<skill-name>` — the paths or decisions this skill governs.
 
 ### MCP tools to (re-)invoke before coding
-- Tool: `mcp__<server>__<tool>`
+- Tool: `<full tool identifier>`
   Args: `{ "param": "value" }`
   Reason: why the executor must re-fetch instead of trusting a snapshot.
 
 ### Post-implementation validations
-- Tool: `mcp__<server>__<tool>`
+- Tool: `<full tool identifier>`
   Args: `{ "param": "value" }`
   Compare against: what aspect of the implementation it validates.
 ```
 
 - Every MCP tool you used for context the executor needs goes under `MCP tools to (re-)invoke` with the same literal args. An embedded snapshot is no substitute: the re-fetch detects drift.
-- Every skill that `AGENTS.md` or `CLAUDE.md` ties to the affected paths goes under `Skills to load`.
+- Every skill that `AGENTS.md` or any other agent instruction file at the project root ties to the affected paths goes under `Skills to load`.
 - Args are literal JSON the executor can copy. No placeholders — if you lack a value, research is incomplete.
 
-Refer to skills by name and to MCP tools by full identifier, never by the UI of a specific harness.
+Refer to skills by name and to MCP tools by their full identifier as the harness exposes it, never by the UI of a specific harness.
 
 ## Done
 
 - Standalone: the saved `.spec/<plan-name>/plan.md` path, and nothing else happens.
-- Mini-SDD: the saved path, a two-sentence summary of the approach, the number of tasks, the open risks, and what `Bootstrap` declares.
+- Loaded by another skill: the saved path, a two-sentence summary of the approach, the number of tasks, the open risks, and what `Bootstrap` declares.

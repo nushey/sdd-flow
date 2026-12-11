@@ -66,11 +66,11 @@ wait instead of assuming an answer or asking the user directly.
 
 ### Research the implementation
 
-Read applicable `AGENTS.md` and `CLAUDE.md`, load the skills and invoke the
-context tools they require for the reviewed paths. Inspect the target and the
-relevant callers and dependencies to understand changed behavior in context.
-Keep research proportional; do not scan unrelated areas or report unrelated
-pre-existing issues.
+Read applicable `AGENTS.md` and any other agent instruction file at the project
+root, load the skills and invoke the context tools they require for the reviewed
+paths. Inspect the target and the relevant callers and dependencies to
+understand changed behavior in context. Keep research proportional; do not scan
+unrelated areas or report unrelated pre-existing issues.
 
 Search the affected area for existing components, helpers, and business logic
 covering the same need. Read the candidates before claiming reimplementation.
