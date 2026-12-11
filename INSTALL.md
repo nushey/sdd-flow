@@ -1,6 +1,6 @@
 # Installing sdd-flow
 
-sdd-flow is a set of [Agent Skills](https://agentskills.io): reusable skills and specialized subagents. It is not an MCP server, so there is nothing to run or register in `mcpServers`.
+sdd-flow is a set of reusable [Agent Skills](https://agentskills.io). It is not an MCP server, so there is nothing to run or register in `mcpServers`.
 
 ## Quick install
 
@@ -27,7 +27,7 @@ To read the script before running it, clone the repo and run it from there. It u
 
 ```bash
 git clone https://github.com/nushey/sdd-flow
-sdd-flow/scripts/install.sh   # or .\sdd-flow\scripts\install.ps1
+bash sdd-flow/scripts/install.sh   # or .\sdd-flow\scripts\install.ps1
 ```
 
 ## Native plugins
@@ -39,8 +39,7 @@ sdd-flow/scripts/install.sh   # or .\sdd-flow\scripts\install.ps1
 | Cursor | Customize → Rules → Add Rule → Remote Rule (GitHub), pointing at `https://github.com/nushey/sdd-flow` |
 | Others | `npx skills add nushey/sdd-flow` (skills only) |
 
-For Codex, use the Quick install wizard and select Codex. It installs the skills
-and native TOML roles together.
+For Codex, use the Quick install wizard and select Codex.
 
 ## Without the wizard
 
@@ -68,48 +67,44 @@ Client names: `claude`, `gemini`, `codex`, `opencode`, `kilo`, `cursor`, `windsu
 
 ## Where files go
 
-| Client | Skills (local / global) | Subagents (local / global) |
-|--------|-------------------------|----------------------------|
-| `claude` | `.claude/skills/` / `~/.claude/skills/` | `.claude/agents/` / `~/.claude/agents/` |
-| `gemini` | `.agents/skills/` / `~/.gemini/skills/` | `.gemini/agents/` / `~/.gemini/agents/` |
-| `codex` | `.agents/skills/` / `~/.agents/skills/` | `.codex/agents/*.toml` / `~/.codex/agents/*.toml` |
-| `opencode` | `.agents/skills/` / `~/.config/opencode/skills/` | `.opencode/agents/` / `~/.config/opencode/agents/` |
-| `kilo` | `.agents/skills/` / `~/.kilo/skills/` | `.kilo/agents/` / `~/.config/kilo/agents/` |
-| `cursor` | `.agents/skills/` / `~/.cursor/skills/` | `.cursor/agents/` / `~/.cursor/agents/` |
-| `windsurf` | `.devin/skills/` / `~/.config/devin/skills/` | `.devin/agents/` / `~/.config/devin/agents/` |
-| `antigravity` | `.agents/skills/` / `~/.gemini/config/skills/` and `~/.gemini/antigravity-cli/skills/` | `.agents/agents/` / `~/.gemini/config/agents/` |
-| `copilot` | `.github/skills/` / `~/.copilot/skills/` | `.github/agents/*.agent.md` / `~/.copilot/agents/*.agent.md` |
-| `universal` | `.agents/skills/` / `~/.agents/skills/` | none |
+| Client | Skills (local / global) |
+|--------|-------------------------|
+| `claude` | `.claude/skills/` / `~/.claude/skills/` |
+| `gemini` | `.agents/skills/` / `~/.gemini/skills/` |
+| `codex` | `.agents/skills/` / `~/.agents/skills/` |
+| `opencode` | `.agents/skills/` / `~/.config/opencode/skills/` |
+| `kilo` | `.agents/skills/` / `~/.kilo/skills/` |
+| `cursor` | `.agents/skills/` / `~/.cursor/skills/` |
+| `windsurf` | `.devin/skills/` / `~/.config/devin/skills/` |
+| `antigravity` | `.agents/skills/` / `~/.gemini/config/skills/` and `~/.gemini/antigravity-cli/skills/` |
+| `copilot` | `.github/skills/` / `~/.copilot/skills/` |
+| `universal` | `.agents/skills/` / `~/.agents/skills/` |
 
 A few notes:
 
 - Claude Code honors `$CLAUDE_CONFIG_DIR`, Codex honors `$CODEX_HOME`, and Opencode and Windsurf/Devin honor `$XDG_CONFIG_HOME`.
 - On Windows, `~` is your user profile, and Windsurf/Devin global files go to `%APPDATA%\devin\`.
-- Windsurf/Devin also gets `.devin/rules/sdd.md` and `.windsurfrules` on local installs. Its subagents need **Subagents (Preview)** turned on in settings.
-- `universal` is for any other Agent Skills client (Cline, Roo Code, Goose, Amp, Zed, and others). It installs skills only, so `/sdd` and `/mini-sdd` won't run there because they need the subagents. The standalone skills work.
+- Windsurf/Devin also gets `.devin/rules/sdd.md` and `.windsurfrules` on local installs. Subagents need **Subagents (Preview)** turned on in its settings.
+- `universal` is for any other Agent Skills client (Cline, Roo Code, Goose, Amp, Zed, and others). `/sdd` and `/mini-sdd` run there too, as long as the client can start subagents.
 
 ## Before using `/sdd` or `/mini-sdd`
 
 - Add an `AGENTS.md` at the project root. sdd-flow reads it as the project's rules and never creates it. A global install doesn't change this: each project needs its own.
 - Work in a git repository with at least one commit. No remote or GitHub CLI is needed.
-- For `/sdd`, install Python 3.11+ (`python3` on macOS/Linux, `python` on Windows). The agents run the checker themselves. If you want to run `sdd check <slug>` by hand, add the installed `sdd` skill's `scripts/` folder to your `PATH`.
-
-The standalone skills (`sharp-me`, `sdd-plan`, `sdd-debug`, `sdd-implement`, `sdd-code-review`, `sdd-acceptance-review`, `writing-agents`, `writing-humans`) don't need the role subagents or the checker.
+- Use a client that can start subagents. Both reviews run in a subagent, and a larger plan runs one subagent per group of tasks. No registered subagent roles are needed.
 
 ## Updating
 
-Run the same install command again. It replaces what it installed before and keeps files whose content hasn't changed.
+Run the same install command again. It replaces what it installed before and keeps files whose content hasn't changed. It also removes the role subagents that 0.10.x and earlier installed, but only the ones listed in their folder's `.sdd-flow-manifest`.
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---------|-----|
 | `--client is required in non-interactive mode` | Pass `--client <name>`, or run the installer in a terminal to get the wizard. |
-| Skills or subagents don't show up | Restart the client so it scans its folders again. |
+| Skills don't show up | Restart the client so it scans its folders again. |
 | `AGENTS.md missing` | Add an `AGENTS.md` at the project root. |
-| `Python 3.11+ is required` or `python3: not found` | Install Python 3.11+ and make sure it is on your `PATH`. |
-| `unsupported format: plan.md (Full SDD only)` | Expected: `sdd check` only validates `/sdd` specs. |
-| `BAD_ID` or `MISSING_SECTION` on an old spec | Old specs aren't migrated. Add `AC-NNN` IDs to `scope.md`, a `## Covers` section to each task, and a `Covers` column to `tasks.index.md` by hand. |
+| `/sdd` can't resume a spec that has `scope.md` and `tasks/` | Specs in that format aren't migrated. Finish them with 0.10.x, as described in [Upgrading from 0.10.x](./README.md#upgrading-from-010x). |
 | `replacing these paths, which differ from sdd-flow and were not installed by it` | A file with the same name already existed. The installer replaces it and lists it; back it up first if you need it. |
 | `the cache at ... was cloned from ..., not ...` | The cache belongs to another `--source`. Delete it or point `SDD_FLOW_CACHE` to another folder. |
 | `git fetch/checkout/clone failed; nothing was installed` | Fix the network or the local changes in the cache, then retry. |

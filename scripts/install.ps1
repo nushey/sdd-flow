@@ -23,6 +23,7 @@ $Cache = if ($env:SDD_FLOW_CACHE) { $env:SDD_FLOW_CACHE } else { [System.IO.Path
 $ScriptPath = $MyInvocation.MyCommand.Path
 $ScriptDir = if ($ScriptPath) { Split-Path -Parent $ScriptPath } else { $null }
 $Manifest = '.sdd-flow-manifest'
+$RetiredAgents = @('sdd-init','sdd-tech-lead','sdd-developer','sdd-verifier','mini-sdd-developer')
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
 
 $ClientsFull = @('claude','gemini','codex','opencode','kilo','cursor','windsurf','antigravity','copilot')
@@ -72,7 +73,7 @@ function Get-ClientLabel($c) {
         'windsurf'    { return 'Windsurf / Devin Desktop' }
         'antigravity' { return 'Google Antigravity' }
         'copilot'     { return 'GitHub Copilot' }
-        'universal'   { return 'Universal (skills only)' }
+        'universal'   { return 'Universal (any Agent Skills client)' }
     }
 }
 
@@ -497,7 +498,7 @@ function Resolve-Source {
     }
     if ($ScriptDir) {
         $repoLocal = Join-Path $ScriptDir '..'
-        if ((Test-Path (Join-Path $repoLocal 'skills')) -and (Test-Path (Join-Path $repoLocal 'agents'))) {
+        if (Test-Path (Join-Path $repoLocal 'skills')) {
             return (Resolve-Path $repoLocal).Path
         }
     }
@@ -531,7 +532,6 @@ function Clone-OrUpdate($url, $dest) {
 }
 
 $Plan = New-Object System.Collections.Generic.List[object]
-$Stage = Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
 
 function Add-PlanItem($src, $dest) {
     foreach ($existing in $Plan) {
@@ -546,51 +546,27 @@ function Add-Skills($src, $destSkills) {
     }
 }
 
-function Add-Files($srcDir, $filter, $destDir) {
-    foreach ($f in Get-ChildItem -LiteralPath $srcDir -Filter $filter -File) {
-        Add-PlanItem $f.FullName (Join-Path $destDir $f.Name)
-    }
-}
-
-function Add-OpencodeAgents($src, $destDir) {
-    $stageDir = Join-Path $Stage 'opencode'
-    New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
-    foreach ($f in Get-ChildItem -LiteralPath (Join-Path $src 'agents') -Filter *.md -File) {
-        $text = [System.IO.File]::ReadAllText($f.FullName, $Utf8NoBom)
-        $open = [regex]::Match($text, '\A---[ \t]*(\r?\n)')
-        if ($open.Success) { $text = $text.Insert($open.Length, 'mode: subagent' + $open.Groups[1].Value) }
-        $staged = Join-Path $stageDir $f.Name
-        [System.IO.File]::WriteAllText($staged, $text, $Utf8NoBom)
-        Add-PlanItem $staged (Join-Path $destDir $f.Name)
-    }
-}
-
-function Add-AntigravityAgents($src, $destDir) {
-    $stageDir = Join-Path $Stage 'antigravity'
-    New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
-    foreach ($f in Get-ChildItem -LiteralPath (Join-Path $src 'agents') -Filter *.md -File) {
-        $text = [System.IO.File]::ReadAllText($f.FullName, $Utf8NoBom)
-        $open = [regex]::Match($text, '\A---[ \t]*(\r?\n)')
-        if ($open.Success) {
-            $nl = $open.Groups[1].Value
-            $text = $text.Insert($open.Length, "mainAgent: false${nl}")
-        }
-        $staged = Join-Path $stageDir $f.Name
-        [System.IO.File]::WriteAllText($staged, $text, $Utf8NoBom)
-        Add-PlanItem $staged (Join-Path $destDir $f.Name)
-    }
-}
-
-function Add-CopilotAgents($src, $destDir) {
-    foreach ($f in Get-ChildItem -LiteralPath (Join-Path $src 'agents') -Filter *.md -File) {
-        $base = [System.IO.Path]::GetFileNameWithoutExtension($f.Name)
-        Add-PlanItem $f.FullName (Join-Path $destDir "$base.agent.md")
-    }
-}
-
 function Test-Owned($dest) {
     $m = Join-Path (Split-Path -Parent $dest) $Manifest
     return (Test-Path -LiteralPath $m) -and (@(Get-Content -LiteralPath $m) -contains (Split-Path -Leaf $dest))
+}
+
+function Remove-RetiredAgents($dir, $ext) {
+    $m = Join-Path $dir $Manifest
+    foreach ($name in $RetiredAgents) {
+        $leaf = "$name.$ext"
+        $path = Join-Path $dir $leaf
+        if (-not (Test-Owned $path)) { continue }
+        if (Test-Path -LiteralPath $path) {
+            Remove-Item -LiteralPath $path -Force
+            Write-Host "  removed: $path"
+        }
+        $lines = @(Get-Content -LiteralPath $m | Where-Object { $_ -ne $leaf })
+        [System.IO.File]::WriteAllLines($m, [string[]]$lines, $Utf8NoBom)
+    }
+    if ((Test-Path -LiteralPath $m) -and -not @(Get-Content -LiteralPath $m)) {
+        Remove-Item -LiteralPath $m -Force
+    }
 }
 
 function Get-RelativeFiles($root) {
@@ -638,34 +614,34 @@ function Add-ClientPlan($src, $target, $c) {
     Add-Skills $src (Join-Path $target (Get-SkillsDir $c))
     switch ($c) {
         'claude' {
-            Add-Files (Join-Path $src 'agents') *.md ([System.IO.Path]::Combine($target, '.claude', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($target, '.claude', 'agents')) 'md'
         }
         'gemini' {
-            Add-Files (Join-Path $src 'agents') *.md ([System.IO.Path]::Combine($target, '.gemini', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($target, '.gemini', 'agents')) 'md'
         }
         'codex' {
-            Add-Files ([System.IO.Path]::Combine($src, 'integrations', 'codex', 'agents')) *.toml ([System.IO.Path]::Combine($target, '.codex', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($target, '.codex', 'agents')) 'toml'
         }
         'opencode' {
-            Add-OpencodeAgents $src ([System.IO.Path]::Combine($target, '.opencode', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($target, '.opencode', 'agents')) 'md'
         }
         'kilo' {
-            Add-OpencodeAgents $src ([System.IO.Path]::Combine($target, '.kilo', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($target, '.kilo', 'agents')) 'md'
         }
         'cursor' {
-            Add-Files (Join-Path $src 'agents') *.md ([System.IO.Path]::Combine($target, '.cursor', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($target, '.cursor', 'agents')) 'md'
         }
         'windsurf' {
-            Add-Files (Join-Path $src 'agents') *.md ([System.IO.Path]::Combine($target, '.devin', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($target, '.devin', 'agents')) 'md'
             $rulesSrc = [System.IO.Path]::Combine($src, 'integrations', 'windsurf', 'windsurfrules')
             Add-PlanItem $rulesSrc ([System.IO.Path]::Combine($target, '.devin', 'rules', 'sdd.md'))
             Add-PlanItem $rulesSrc (Join-Path $target '.windsurfrules')
         }
         'antigravity' {
-            Add-AntigravityAgents $src ([System.IO.Path]::Combine($target, '.agents', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($target, '.agents', 'agents')) 'md'
         }
         'copilot' {
-            Add-CopilotAgents $src ([System.IO.Path]::Combine($target, '.github', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($target, '.github', 'agents')) 'agent.md'
         }
     }
 }
@@ -674,32 +650,32 @@ function Add-ClientGlobalPlan($src, $c) {
     Add-Skills $src (Get-SkillsDir $c)
     switch ($c) {
         'claude' {
-            Add-Files (Join-Path $src 'agents') *.md (Join-Path (Get-ClaudeHome) 'agents')
+            Remove-RetiredAgents (Join-Path (Get-ClaudeHome) 'agents') 'md'
         }
         'gemini' {
-            Add-Files (Join-Path $src 'agents') *.md ([System.IO.Path]::Combine($HOME, '.gemini', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($HOME, '.gemini', 'agents')) 'md'
         }
         'codex' {
-            Add-Files ([System.IO.Path]::Combine($src, 'integrations', 'codex', 'agents')) *.toml (Join-Path (Get-CodexHome) 'agents')
+            Remove-RetiredAgents (Join-Path (Get-CodexHome) 'agents') 'toml'
         }
         'opencode' {
-            Add-OpencodeAgents $src ([System.IO.Path]::Combine((Get-ConfigHome), 'opencode', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine((Get-ConfigHome), 'opencode', 'agents')) 'md'
         }
         'kilo' {
-            Add-OpencodeAgents $src ([System.IO.Path]::Combine((Get-ConfigHome), 'kilo', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine((Get-ConfigHome), 'kilo', 'agents')) 'md'
         }
         'cursor' {
-            Add-Files (Join-Path $src 'agents') *.md ([System.IO.Path]::Combine($HOME, '.cursor', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($HOME, '.cursor', 'agents')) 'md'
         }
         'windsurf' {
-            Add-Files (Join-Path $src 'agents') *.md (Join-Path (Get-DevinHome) 'agents')
+            Remove-RetiredAgents (Join-Path (Get-DevinHome) 'agents') 'md'
         }
         'antigravity' {
             Add-Skills $src ([System.IO.Path]::Combine($HOME, '.gemini', 'antigravity-cli', 'skills'))
-            Add-AntigravityAgents $src ([System.IO.Path]::Combine($HOME, '.gemini', 'config', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($HOME, '.gemini', 'config', 'agents')) 'md'
         }
         'copilot' {
-            Add-CopilotAgents $src ([System.IO.Path]::Combine($HOME, '.copilot', 'agents'))
+            Remove-RetiredAgents ([System.IO.Path]::Combine($HOME, '.copilot', 'agents')) 'agent.md'
         }
     }
 }
@@ -708,78 +684,73 @@ function Invoke-Hint($c) {
     switch ($c) {
         'claude'      { '  - [claude]      Run /sdd <feature> or /mini-sdd <change> in Claude Code.' }
         'gemini'      { '  - [gemini]      Run /sdd <feature> or ask Gemini CLI to load the ''sdd'' skill.' }
-        'codex'       { '  - [codex]       Type /skills or $sdd to load the orchestrator; run /sdd <feature>.' }
-        'opencode'    { '  - [opencode]    Say ''/sdd <feature>'' or ''@sdd-developer ...''.' }
+        'codex'       { '  - [codex]       Type /skills or $sdd to load the ''sdd'' skill; run /sdd <feature>.' }
+        'opencode'    { '  - [opencode]    Say ''/sdd <feature>'' or ''/mini-sdd <change>''.' }
         'kilo'        { '  - [kilo]        Use the ''sdd'' skill; say ''/sdd <feature>''.' }
         'cursor'      { '  - [cursor]      Type /sdd or ask the agent to ''spec this''.' }
         'windsurf'    { '  - [windsurf]    Say ''/sdd <feature>'' or ''/mini-sdd <change>'' in Devin Desktop / Windsurf.' }
         'antigravity' { '  - [antigravity] Type /sdd <feature> or ask the agent to use the ''sdd'' skill.' }
         'copilot'     { '  - [copilot]     Ask Copilot to run /sdd <feature> (ensure runSubagent is enabled).' }
         'universal'   {
-            '  - [universal]   Skills-only install. sharp-me, sdd-plan, sdd-debug, sdd-implement,'
-            '                  sdd-code-review, sdd-acceptance-review, writing-agents and writing-humans'
-            '                  work without role subagents; /sdd and /mini-sdd require them.'
+            '  - [universal]   Ask the agent to run /sdd <feature> or /mini-sdd <change>, or to use'
+            '                  any other sdd-flow skill by name.'
         }
     }
 }
 
 $src = Resolve-Source
 $src = (Resolve-Path $src).Path
-if (-not (Test-Path (Join-Path $src 'skills')) -or -not (Test-Path (Join-Path $src 'agents'))) {
-    throw "source has no skills/ and agents/ ($src)"
+if (-not (Test-Path (Join-Path $src 'skills'))) {
+    throw "source has no skills/ ($src)"
 }
 
 $clientList = $SelectedClients -join ', '
 
-try {
-    if ($Global) {
-        Write-Host "Installing sdd-flow for: $clientList (global, user-level)"
-        Write-Host "  source: $src"
+if ($Global) {
+    Write-Host "Installing sdd-flow for: $clientList (global, user-level)"
+    Write-Host "  source: $src"
 
-        foreach ($c in $SelectedClients) {
-            Add-ClientGlobalPlan $src $c
-        }
-        Write-Collisions
-        Invoke-Plan
-
-        Write-Host ''
-        Write-Host "Done. sdd-flow is installed for: $clientList (global -- applies to every project on this machine)."
-        Write-Host ''
-        Write-Host 'Before you start:'
-        Write-Host '  - Every project you use sdd-flow in still needs its own AGENTS.md at the root'
-        Write-Host '    (user-provided; SDD never creates it). Global install only skips re-copying'
-        Write-Host '    skills/agents per project -- it does not skip that precondition.'
-        Write-Host '  - Every project must be a git repository with at least one commit. SDD''s'
-        Write-Host '    checker needs Python 3.11+ (python). No remote or GitHub CLI is required.'
-    } else {
-        New-Item -ItemType Directory -Force -Path $Target | Out-Null
-        $target = (Resolve-Path $Target).Path
-
-        Write-Host "Installing sdd-flow for: $clientList (local project)"
-        Write-Host "  source: $src"
-        Write-Host "  target: $target"
-
-        foreach ($c in $SelectedClients) {
-            Add-ClientPlan $src $target $c
-        }
-        Write-Collisions
-        Invoke-Plan
-
-        Write-Host ''
-        Write-Host "Done. sdd-flow is installed for: $clientList."
-        Write-Host ''
-        Write-Host 'Before you start:'
-        Write-Host '  - Make sure your project has an AGENTS.md at the root (user-provided; SDD never creates it).'
-        Write-Host '  - The project must be a git repository with at least one commit. SDD''s'
-        Write-Host '    checker needs Python 3.11+ (python). No remote or GitHub CLI is required.'
-    }
-    Write-Host ''
-    Write-Host 'Invoke:'
     foreach ($c in $SelectedClients) {
-        Invoke-Hint $c
+        Add-ClientGlobalPlan $src $c
     }
+    Write-Collisions
+    Invoke-Plan
+
     Write-Host ''
-    Write-Host 'Re-run this command any time to refresh skills/agents.'
-} finally {
-    if (Test-Path -LiteralPath $Stage) { Remove-Item -LiteralPath $Stage -Recurse -Force }
+    Write-Host "Done. sdd-flow is installed for: $clientList (global -- applies to every project on this machine)."
+    Write-Host ''
+    Write-Host 'Before you start:'
+    Write-Host '  - Every project you use sdd-flow in still needs its own AGENTS.md at the root'
+    Write-Host '    (user-provided; SDD never creates it). Global install only skips re-copying'
+    Write-Host '    skills per project -- it does not skip that precondition.'
+    Write-Host '  - Every project must be a git repository with at least one commit. No remote'
+    Write-Host '    or GitHub CLI is required.'
+} else {
+    New-Item -ItemType Directory -Force -Path $Target | Out-Null
+    $target = (Resolve-Path $Target).Path
+
+    Write-Host "Installing sdd-flow for: $clientList (local project)"
+    Write-Host "  source: $src"
+    Write-Host "  target: $target"
+
+    foreach ($c in $SelectedClients) {
+        Add-ClientPlan $src $target $c
+    }
+    Write-Collisions
+    Invoke-Plan
+
+    Write-Host ''
+    Write-Host "Done. sdd-flow is installed for: $clientList."
+    Write-Host ''
+    Write-Host 'Before you start:'
+    Write-Host '  - Make sure your project has an AGENTS.md at the root (user-provided; SDD never creates it).'
+    Write-Host '  - The project must be a git repository with at least one commit. No remote'
+    Write-Host '    or GitHub CLI is required.'
 }
+Write-Host ''
+Write-Host 'Invoke:'
+foreach ($c in $SelectedClients) {
+    Invoke-Hint $c
+}
+Write-Host ''
+Write-Host 'Re-run this command any time to refresh the skills.'

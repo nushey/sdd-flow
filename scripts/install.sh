@@ -7,6 +7,7 @@ CACHE="${SDD_FLOW_CACHE:-$HOME/.cache/sdd-flow}"
 CLIENTS_FULL=(claude gemini codex opencode kilo cursor windsurf antigravity copilot)
 CLIENTS_ALL=(claude gemini codex opencode kilo cursor windsurf antigravity copilot universal)
 MANIFEST=".sdd-flow-manifest"
+RETIRED_AGENTS=(sdd-init sdd-tech-lead sdd-developer sdd-verifier mini-sdd-developer)
 
 RAW_CLIENTS=()
 SELECTED_CLIENTS=()
@@ -20,9 +21,10 @@ usage() {
   cat <<'EOF'
 install.sh — install sdd-flow into any supported agentic client.
 
-sdd-flow is an Agent Skills + subagents pack (agentskills.io), NOT an MCP
-server. This script copies the 10 skills into the client's skill directory and
-the 5 subagent prompts into the client's agent directory, in the right shape.
+sdd-flow is an Agent Skills pack (agentskills.io), NOT an MCP server. This
+script copies the 10 skills into the client's skill directory. It also removes
+the role subagents that earlier versions installed, but only those listed in
+the .sdd-flow-manifest of the client's agent directory.
 
 Usage:
   scripts/install.sh [--client <client[,client...]|all>]
@@ -37,17 +39,17 @@ Usage:
     | bash -s -- --client claude --global
 
 Supported clients:
-  claude       Claude Code (.claude/skills + .claude/agents)
-  gemini       Gemini CLI (.agents/skills or ~/.gemini/skills + .gemini/agents)
-  codex        OpenAI Codex (.agents/skills + .codex/agents/*.toml)
-  opencode     OpenCode (.agents/skills or ~/.config/opencode/skills + agents)
-  kilo         Kilo Code (.agents/skills or ~/.kilo/skills + .kilo/agents)
-  cursor       Cursor (.agents/skills or ~/.cursor/skills + .cursor/agents)
-  windsurf     Windsurf / Devin Desktop (.devin skills/agents/rules + .windsurfrules)
-  antigravity  Google Antigravity (.agents/skills & agents or ~/.gemini/config)
-  copilot      GitHub Copilot (.github/skills + .github/agents)
-  universal    Universal skills-only (.agents/skills or ~/.agents/skills)
-  all          All 9 full clients above
+  claude       Claude Code (.claude/skills)
+  gemini       Gemini CLI (.agents/skills or ~/.gemini/skills)
+  codex        OpenAI Codex (.agents/skills)
+  opencode     OpenCode (.agents/skills or ~/.config/opencode/skills)
+  kilo         Kilo Code (.agents/skills or ~/.kilo/skills)
+  cursor       Cursor (.agents/skills or ~/.cursor/skills)
+  windsurf     Windsurf / Devin Desktop (.devin skills/rules + .windsurfrules)
+  antigravity  Google Antigravity (.agents/skills or ~/.gemini/config)
+  copilot      GitHub Copilot (.github/skills)
+  universal    Any other Agent Skills client (.agents/skills or ~/.agents/skills)
+  all          All clients above except universal
 
 Flags:
   --client, -c  Target client(s), comma-separated, or 'all'.
@@ -83,7 +85,7 @@ command -v git >/dev/null 2>&1 || { echo "error: git is required" >&2; exit 1; }
 if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 else
-  SCRIPT_DIR="$PWD"
+  SCRIPT_DIR=""
 fi
 
 claude_home() { echo "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; }
@@ -101,7 +103,7 @@ client_label() {
     windsurf)    echo "Windsurf / Devin Desktop";;
     antigravity) echo "Google Antigravity";;
     copilot)     echo "GitHub Copilot";;
-    universal)   echo "Universal (skills only)";;
+    universal)   echo "Universal (any Agent Skills client)";;
   esac
 }
 
@@ -486,7 +488,7 @@ resolve_source() {
     return
   fi
   local repo_local="$SCRIPT_DIR/.."
-  if [[ -d "$repo_local/skills" && -d "$repo_local/agents" ]]; then
+  if [[ -n "$SCRIPT_DIR" && -d "$repo_local/skills" ]]; then
     SRC="$(cd "$repo_local" && pwd)"
     return
   fi
@@ -523,8 +525,6 @@ clone_or_update() {
 
 PLAN_SRC=()
 PLAN_DEST=()
-STAGE="$(mktemp -d)"
-trap 'rm -rf "$STAGE"' EXIT
 
 queue() {
   contains "$2" "${PLAN_DEST[@]+"${PLAN_DEST[@]}"}" && return 0
@@ -540,45 +540,6 @@ queue_skills() {
   done
 }
 
-queue_files() {
-  local f
-  for f in "$1"/*."$2"; do
-    [[ -f "$f" ]] || continue
-    queue "$f" "$3/$(basename "$f")"
-  done
-}
-
-queue_opencode_agents() {
-  local f base
-  mkdir -p "$STAGE/opencode"
-  for f in "$1"/agents/*.md; do
-    [[ -f "$f" ]] || continue
-    base="$(basename "$f")"
-    awk 'NR==1 && /^---[[:space:]]*$/ {print; print "mode: subagent"; next} {print}' "$f" > "$STAGE/opencode/$base"
-    queue "$STAGE/opencode/$base" "$2/$base"
-  done
-}
-
-queue_antigravity_agents() {
-  local f base
-  mkdir -p "$STAGE/antigravity"
-  for f in "$1"/agents/*.md; do
-    [[ -f "$f" ]] || continue
-    base="$(basename "$f")"
-    awk 'NR==1 && /^---[[:space:]]*$/ {print; print "mainAgent: false"; next} {print}' "$f" > "$STAGE/antigravity/$base"
-    queue "$STAGE/antigravity/$base" "$2/$base"
-  done
-}
-
-queue_copilot_agents() {
-  local f base
-  for f in "$1"/agents/*.md; do
-    [[ -f "$f" ]] || continue
-    base="$(basename "$f" .md)"
-    queue "$f" "$2/$base.agent.md"
-  done
-}
-
 owned() {
   local manifest
   manifest="$(dirname "$1")/$MANIFEST"
@@ -590,6 +551,24 @@ same_content() {
     [[ -d "$2" ]] && diff -rq "$1" "$2" >/dev/null 2>&1
   else
     [[ -f "$2" ]] && cmp -s "$1" "$2"
+  fi
+}
+
+prune_agents() {
+  local dir="$1" ext="$2" name path manifest
+  manifest="$dir/$MANIFEST"
+  for name in "${RETIRED_AGENTS[@]}"; do
+    path="$dir/$name.$ext"
+    owned "$path" || continue
+    if [[ -e "$path" ]]; then
+      rm -f "$path"
+      echo "  removed: $path"
+    fi
+    grep -Fxv "$name.$ext" "$manifest" > "$manifest.tmp" || true
+    mv "$manifest.tmp" "$manifest"
+  done
+  if [[ -f "$manifest" && ! -s "$manifest" ]]; then
+    rm -f "$manifest"
   fi
 }
 
@@ -635,25 +614,25 @@ plan_project_client() {
   queue_skills "$src" "$t/$(skills_dir "$client")"
   case "$client" in
     claude)
-      queue_files "$src/agents" md "$t/.claude/agents";;
+      prune_agents "$t/.claude/agents" md;;
     gemini)
-      queue_files "$src/agents" md "$t/.gemini/agents";;
+      prune_agents "$t/.gemini/agents" md;;
     codex)
-      queue_files "$src/integrations/codex/agents" toml "$t/.codex/agents";;
+      prune_agents "$t/.codex/agents" toml;;
     opencode)
-      queue_opencode_agents "$src" "$t/.opencode/agents";;
+      prune_agents "$t/.opencode/agents" md;;
     kilo)
-      queue_opencode_agents "$src" "$t/.kilo/agents";;
+      prune_agents "$t/.kilo/agents" md;;
     cursor)
-      queue_files "$src/agents" md "$t/.cursor/agents";;
+      prune_agents "$t/.cursor/agents" md;;
     windsurf)
-      queue_files "$src/agents" md "$t/.devin/agents"
+      prune_agents "$t/.devin/agents" md
       queue "$src/integrations/windsurf/windsurfrules" "$t/.devin/rules/sdd.md"
       queue "$src/integrations/windsurf/windsurfrules" "$t/.windsurfrules";;
     antigravity)
-      queue_antigravity_agents "$src" "$t/.agents/agents";;
+      prune_agents "$t/.agents/agents" md;;
     copilot)
-      queue_copilot_agents "$src" "$t/.github/agents";;
+      prune_agents "$t/.github/agents" agent.md;;
     universal) ;;
   esac
 }
@@ -663,24 +642,24 @@ plan_global_client() {
   queue_skills "$src" "$(skills_dir "$client")"
   case "$client" in
     claude)
-      queue_files "$src/agents" md "$(claude_home)/agents";;
+      prune_agents "$(claude_home)/agents" md;;
     gemini)
-      queue_files "$src/agents" md "$HOME/.gemini/agents";;
+      prune_agents "$HOME/.gemini/agents" md;;
     codex)
-      queue_files "$src/integrations/codex/agents" toml "$(codex_home)/agents";;
+      prune_agents "$(codex_home)/agents" toml;;
     opencode)
-      queue_opencode_agents "$src" "$(config_home)/opencode/agents";;
+      prune_agents "$(config_home)/opencode/agents" md;;
     kilo)
-      queue_opencode_agents "$src" "$(config_home)/kilo/agents";;
+      prune_agents "$(config_home)/kilo/agents" md;;
     cursor)
-      queue_files "$src/agents" md "$HOME/.cursor/agents";;
+      prune_agents "$HOME/.cursor/agents" md;;
     windsurf)
-      queue_files "$src/agents" md "$(config_home)/devin/agents";;
+      prune_agents "$(config_home)/devin/agents" md;;
     antigravity)
       queue_skills "$src" "$HOME/.gemini/antigravity-cli/skills"
-      queue_antigravity_agents "$src" "$HOME/.gemini/config/agents";;
+      prune_agents "$HOME/.gemini/config/agents" md;;
     copilot)
-      queue_copilot_agents "$src" "$HOME/.copilot/agents";;
+      prune_agents "$HOME/.copilot/agents" agent.md;;
     universal) ;;
   esac
 }
@@ -689,23 +668,22 @@ invoke_hint() {
   case "$1" in
     claude)      echo "  - [claude]      Run /sdd <feature> or /mini-sdd <change> in Claude Code.";;
     gemini)      echo "  - [gemini]      Run /sdd <feature> or ask Gemini CLI to load the 'sdd' skill.";;
-    codex)       echo "  - [codex]       Type /skills or \$sdd to load the orchestrator; run /sdd <feature>.";;
-    opencode)    echo "  - [opencode]    Say '/sdd <feature>' or '@sdd-developer ...'.";;
+    codex)       echo "  - [codex]       Type /skills or \$sdd to load the 'sdd' skill; run /sdd <feature>.";;
+    opencode)    echo "  - [opencode]    Say '/sdd <feature>' or '/mini-sdd <change>'.";;
     kilo)        echo "  - [kilo]        Use the 'sdd' skill; say '/sdd <feature>'.";;
     cursor)      echo "  - [cursor]      Type /sdd or ask the agent to 'spec this'.";;
     windsurf)    echo "  - [windsurf]    Say '/sdd <feature>' or '/mini-sdd <change>' in Devin Desktop / Windsurf.";;
     antigravity) echo "  - [antigravity] Type /sdd <feature> or ask the agent to use the 'sdd' skill.";;
     copilot)     echo "  - [copilot]     Ask Copilot to run /sdd <feature> (ensure runSubagent is enabled).";;
-    universal)   echo "  - [universal]   Skills-only install. sharp-me, sdd-plan, sdd-debug, sdd-implement,"
-                 echo "                  sdd-code-review, sdd-acceptance-review, writing-agents and writing-humans"
-                 echo "                  work without role subagents; /sdd and /mini-sdd require them.";;
+    universal)   echo "  - [universal]   Ask the agent to run /sdd <feature> or /mini-sdd <change>, or to use"
+                 echo "                  any other sdd-flow skill by name.";;
   esac
 }
 
 resolve_source
 SRC="$(cd "$SRC" && pwd)"
 
-[[ -d "$SRC/skills" && -d "$SRC/agents" ]] || { echo "error: source has no skills/ and agents/ ($SRC)" >&2; exit 1; }
+[[ -d "$SRC/skills" ]] || { echo "error: source has no skills/ ($SRC)" >&2; exit 1; }
 
 CLIENT_LIST="${SELECTED_CLIENTS[*]}"
 
@@ -724,9 +702,9 @@ Done. sdd-flow is installed for: $CLIENT_LIST (global — applies to every proje
 Before you start:
   - Every project you use sdd-flow in still needs its own AGENTS.md at the root
     (user-provided; SDD never creates it). Global install only skips re-copying
-    skills/agents per project — it does not skip that precondition.
-  - Every project must be a git repository with at least one commit. SDD's
-    checker needs Python 3.11+ (python3). No remote or GitHub CLI is required.
+    skills per project — it does not skip that precondition.
+  - Every project must be a git repository with at least one commit. No remote
+    or GitHub CLI is required.
 
 Invoke:
 EOF
@@ -734,7 +712,7 @@ EOF
     invoke_hint "$c"
   done
   echo ""
-  echo "Re-run this command any time to refresh skills/agents."
+  echo "Re-run this command any time to refresh the skills."
 else
   mkdir -p "$TARGET"
   TARGET="$(cd "$TARGET" && pwd)"
@@ -752,8 +730,8 @@ Done. sdd-flow is installed for: $CLIENT_LIST.
 
 Before you start:
   - Make sure your project has an AGENTS.md at the root (user-provided; SDD never creates it).
-  - The project must be a git repository with at least one commit. SDD's
-    checker needs Python 3.11+ (python3). No remote or GitHub CLI is required.
+  - The project must be a git repository with at least one commit. No remote
+    or GitHub CLI is required.
 
 Invoke:
 EOF
@@ -761,5 +739,5 @@ EOF
     invoke_hint "$c"
   done
   echo ""
-  echo "Re-run this command any time to refresh skills/agents."
+  echo "Re-run this command any time to refresh the skills."
 fi

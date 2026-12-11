@@ -30,11 +30,13 @@ itself. Preserve this skill's report template, evidence rules, and delivery cont
    ask for them and wait before proceeding. Never invent criteria or infer them
    from code. Resolve ambiguous scope or missing requirements one question at a
    time, waiting for each answer.
-2. For Mini-SDD, use `plan.md` and its `AC-NNN` IDs as the acceptance source and
-   an explicit `<base>..<end>` commit range as the implementation target. Read
-   the persisted base from `history.md` and establish the end commit explicitly
-   with the user. The base alone does not define the range or trigger a review.
-   A supplied ticket retains precedence over conflicting plan points.
+2. For a plan with `AC-NNN` IDs whose `history.md` records a `## Base commit`,
+   use `plan.md` and its `AC-NNN` IDs as the acceptance source and an explicit
+   `<base>..<end>` commit range as the implementation target. Read the persisted
+   base from `history.md`. Take the end commit from the invoking workflow when it
+   supplies one; otherwise establish it explicitly with the user. The base alone
+   does not define the range or trigger a review. A supplied ticket retains
+   precedence over conflicting plan points.
 3. Resolve the report destination. When a plan exists, use its folder under
    `.spec/`; otherwise create `.spec/<topic>/` for this review, including
    `.spec/` when absent. The report is always `acceptance-review.md`.
@@ -86,14 +88,16 @@ evaluate compliance against the ticket for those conflicts. Do not treat a
 conflicting plan point as an additional binding requirement. Never infer
 requirements from the implementation.
 
-For Mini-SDD, keep plan criteria and the supplied commit range separate;
-developer reports and recorded AC statuses do not prove compliance.
+For a plan reviewed against a `<base>..<end>` range, keep plan criteria and the
+supplied commit range separate; developer reports and recorded AC statuses do
+not prove compliance.
 
-Read applicable `AGENTS.md` and `CLAUDE.md`, load the skills and invoke the context
-tools they require for the reviewed paths. Inspect the requested target, relevant
-callers and dependencies, and trace each requirement through implementation and
-tests. For a diff, inspect changed behavior in context. Keep research proportional
-and do not report unrelated pre-existing issues.
+Read applicable `AGENTS.md` and any other agent instruction file at the project
+root, load the skills and invoke the context tools they require for the reviewed
+paths. Inspect the requested target, relevant callers and dependencies, and
+trace each requirement through implementation and tests. For a diff, inspect
+changed behavior in context. Keep research proportional and do not report
+unrelated pre-existing issues.
 
 ### Verify fulfillment
 

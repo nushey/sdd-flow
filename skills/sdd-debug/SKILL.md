@@ -18,7 +18,7 @@ Diagnose a failure to its root cause, map every point where the defect surfaces 
 
 Read what establishes the facts before asking the user:
 
-1. `AGENTS.md` and `CLAUDE.md` at the project root. Load the skills and invoke the context or graph tools those rules require for the affected paths.
+1. `AGENTS.md` and any other agent instruction file at the project root. Load the skills and invoke the context or graph tools those rules require for the affected paths.
 2. The execution path where the symptom appears, tracing backward from the point of failure to where the invalid state, unhandled condition, or broken invariant originates.
 3. Relevant tests, logs, or reproduction commands allowed by the project rules. Prioritize reproducing the failure when a viable procedure is available and permitted. If you do not reproduce it, record why and distinguish the inspected path from observed behavior. Never build when project rules forbid it.
 
