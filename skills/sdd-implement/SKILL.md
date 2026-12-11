@@ -70,11 +70,14 @@ referenced files. Load the skills and invoke the context tools required by the
 project or the plan. Investigate existing contracts and reusable implementations
 before asking the user for facts the code already establishes.
 
-Identify ambiguities, missing technical direction, and dependencies affecting
-the selected points. When the plan does not explain how to implement the
-expected result, discuss the approach with the user using the investigated
-context. Explain relevant alternatives and tradeoffs rather than silently
-choosing functional behavior.
+Identify ambiguities, missing direction, and dependencies affecting the
+selected points. Follow the project's architecture and conventions; they are
+its settled decisions. Ask the user before any decision that outlives this
+change or that other people or systems depend on — business rules, data and
+schema changes, configuration, public contracts, new dependencies, or a
+departure from the architecture — because reverting it costs others. Explain
+the alternatives and your recommendation. Decide the rest yourself and record
+it on the run's `Decisions` line as assumed.
 
 When a selected point depends on unselected work, communicate that dependency
 and agree with the user how to proceed before expanding the selection. The
@@ -188,7 +191,7 @@ shape, preserving earlier entries and omitting empty lines:
 ## Run <n> — <YYYY-MM-DD> — sdd-implement
 - Tasks: <plan label> done, <plan label> pending
 - ACs: AC-001 met — <evidence>; AC-002 unverified — <why>
-- Decisions: <agreed with the user during the run>
+- Decisions: <agreed with the user during the run; decided alone, marked assumed>
 - Checks: <command or validation> → <result>
 ```
 

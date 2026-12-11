@@ -36,7 +36,9 @@ Before asking anything, read what answers questions for you:
 
 ## 2. Ask only what changes the plan
 
-A question is warranted only when its answer changes scope, acceptance, or approach, and research cannot settle it. Skip everything the request, the input, or the code already answers — there is no mandatory interview.
+Follow the project's architecture and conventions; they are its settled decisions, so plan inside them without asking. Ask the user before any decision that outlives this change or that other people or systems depend on — business rules, data and schema changes, configuration, public contracts, new dependencies, or a departure from the architecture — because reverting it costs others. Decide the rest yourself and record it under `Decisions and Risks` as assumed.
+
+Ask only what research cannot settle. Skip everything the request, the input, or the code already answers — there is no mandatory interview.
 
 Ask one question at a time, or a brief round when the questions are independent, each with your recommendation and the reason, so the user can confirm instead of invent. Wait for the answers:
 

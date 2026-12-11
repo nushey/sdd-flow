@@ -98,7 +98,7 @@ states and transitions, validations, permissions, defaults, and filters, find
 how the system already decides the same thing: the same entity, sibling flows,
 shared helpers, and project rules. Cite each established rule with `path:line`.
 It is a constraint unless the ticket, the plan, or a `Decisions` line in
-`history.md` explicitly changes it.
+`history.md` without the assumed mark explicitly changes it.
 
 For a plan reviewed against a `<base>..<end>` range, keep plan criteria and the
 supplied commit range separate; developer reports and recorded AC statuses do
@@ -120,8 +120,9 @@ unrelated pre-existing issues.
 - Identify business decisions the request, criteria, or established rules do
   not support: calculations, rounding, filters, defaults, caps, fallbacks, and
   edge-case behavior. A decision is agreed when the plan records it under
-  `Decisions and Risks` or a `Decisions` line in `history.md` records it; any
-  other was taken without agreement.
+  `Decisions and Risks`, which the user approved, or a `Decisions` line in
+  `history.md` records it without the assumed mark; any other was taken without
+  agreement.
 - Use tests as evidence of required behavior. Do not turn this into an evaluation
   of test quality or code design; those belong to code review.
 - Verify functionality with the smallest relevant executable check allowed by
