@@ -32,7 +32,8 @@ Before asking anything, read what answers questions for you:
 1. `AGENTS.md` and any other agent instruction file at the project root — conventions, testing setup, forbidden patterns, and skills the project declares for specific paths.
 2. The affected area only, with precise searches. Do not scan the whole repository.
 3. Existing implementations to reuse or imitate: helpers, base classes, similar features already shipped. Note the dominant pattern of the module and plan inside it.
-4. Current documentation through any available MCP tool when the change depends on a library or external system.
+4. How the system already decides each business rule the change touches, such as calculations, rounding, states, validations, permissions, or defaults, in the same entity, sibling flows, and shared helpers.
+5. Current documentation through any available MCP tool when the change depends on a library or external system.
 
 ## 2. Ask only what changes the plan
 
@@ -74,7 +75,7 @@ Executors start cold and read only the plan. Depth follows the request: a one-fi
 
 - **Objective** — the goal, and what is explicitly out of scope when that is not obvious.
 - **Acceptance Criteria** — observable, testable, each with a stable ID: three digits, never renumbered or reused.
-- **Approach** — how it fits the existing architecture, what it reuses, and the reference files to imitate.
+- **Approach** — how it fits the existing architecture, what it reuses, and the reference files to imitate. Cite each established business rule the change touches with `path:line`, and say whether the plan keeps it or changes it, so the user sees any departure when approving the plan.
 - **Tasks** — ordered; each one is a committable unit with the files it touches. Name a `Reference:` when one exists. `Depends on:` is optional: list it when the task needs another task's output. Every AC is covered by at least one task, and no task covers an unknown ID.
 - **Decisions and Risks** — decisions taken (and whether the user confirmed them or they were assumed), plus known non-blocking risks.
 
