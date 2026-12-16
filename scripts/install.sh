@@ -22,7 +22,7 @@ usage() {
 install.sh — install sdd-flow into any supported agentic client.
 
 sdd-flow is an Agent Skills pack (agentskills.io), NOT an MCP server. This
-script copies the 10 skills into the client's skill directory. It also removes
+script copies the skills into the client's skill directory. It also removes
 the role subagents that earlier versions installed, but only those listed in
 the .sdd-flow-manifest of the client's agent directory.
 
