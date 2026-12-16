@@ -12,51 +12,77 @@ description: >
 
 # sdd-plan
 
-Turn a defined request into a plan that someone can execute without guessing. Plan only: never implement code, create branches, commit, push, or delegate to subagents.
+Turn a defined request into a plan an executor can run without guessing. Plan
+only: never implement code, create branches, commit, push, or delegate to
+subagents.
 
 ## Modes
 
-- **Standalone** (the user asks for a plan): save the plan to `.spec/<plan-name>/plan.md`, using a name that identifies the plan, then return its path and stop. Create the folder when needed.
-- **Loaded by another skill** (the calling skill provides a plan path): write the plan to that path and return control to the calling skill. Approval and execution belong to that skill.
-
-Both modes write the same plan format.
+- **Standalone:** save to `.spec/<plan-name>/plan.md` (creating the folder when
+  needed), return its path, and stop.
+- **Loaded by another skill:** write to the supplied path and return control
+  with the path, a two-sentence summary of the approach, the task count, open
+  risks, and what `Bootstrap` declares. Approval and execution belong to the
+  calling skill.
 
 ## Inputs
 
-A `brief.md` from `sharp-me`, a `diagnosis.md` from `sdd-debug`, or a `design.md` from `sdd-design` is input, not a plan. When the user names one, or one was produced earlier in this conversation, read all applicable inputs in that `.spec/<name>/` folder, reuse their settled decisions, and write `plan.md` in the same folder. If multiple folders could apply, ask which.
+A `brief.md` (`sharp-me`), `diagnosis.md` (`sdd-debug`), or `design.md`
+(`sdd-design`) is input, not a plan. When one is named or was produced earlier
+in this conversation, read all applicable inputs in that `.spec/<name>/` folder,
+reuse their settled decisions, and write `plan.md` in the same folder. If
+multiple folders could apply, ask which.
 
-From a diagnosis, preserve the distinction between demonstrated causes, pending hypotheses, and missing evidence. Do not treat hypotheses as facts or approved decisions. Resolve missing evidence that blocks the plan with the user under section 2; do not reopen settled decisions. The plan fixes the demonstrated root cause at every affected point it lists. If an existing contract forces a symptom patch instead, raise it with the user before writing.
+From a diagnosis, keep demonstrated causes, pending hypotheses, and missing
+evidence distinct — never treat hypotheses as settled facts. Resolve missing
+evidence that blocks the plan with the user under section 2 without reopening
+settled decisions. Fix the demonstrated root cause at every affected point it
+lists; if an existing contract forces a symptom patch instead, raise it with the
+user first.
 
 ## 1. Research first
 
 Before asking anything, read what answers questions for you:
 
-1. `AGENTS.md` and any other agent instruction file at the project root — conventions, testing setup, forbidden patterns, and skills the project declares for specific paths.
-2. The affected area only, with precise searches. Do not scan the whole repository.
-3. Existing implementations to reuse or imitate: helpers, base classes, similar features already shipped. Note the dominant pattern of the module and plan inside it.
-4. How the system already decides each business rule the change touches, such as calculations, rounding, states, validations, permissions, or defaults, in the same entity, sibling flows, and shared helpers.
-5. Current documentation through any available MCP tool when the change depends on a library or external system.
+1. Root agent instructions (`AGENTS.md`, etc.) — conventions, testing setup,
+   forbidden patterns, and skills tied to specific paths.
+2. The affected area only, with precise searches (do not scan the whole repo).
+3. Existing implementations to reuse or imitate (helpers, base classes, similar
+   shipped features) and the module's dominant pattern.
+4. How the system already decides each business rule the change touches
+   (calculations, rounding, states, validations, permissions, defaults) across
+   the same entity, sibling flows, and shared helpers.
+5. Current documentation via available MCP/tools when the work depends on a
+   library or external system.
 
 ## 2. Ask only what changes the plan
 
-Follow the project's architecture, conventions, and any input `design.md`; they are settled decisions, so plan inside them without asking. Never ask the user about internal code implementation details (data structures, helper layout, local control flow) — those belong to the implementing agent and do not go in `Decisions and Risks`. Ask the user only before a decision that outlives this change or that other people or systems depend on — business rules, use cases, data and schema changes, configuration, public contracts, new dependencies, or a departure from the architecture or infrastructure — because reverting it costs others. Record durable non-blocking assumptions under `Decisions and Risks` as assumed.
+Follow the project's architecture, conventions, and any input `design.md`
+without asking. Never ask the user about internal code implementation details
+(data structures, helper layout, local control flow) — those belong to the
+implementing agent and do not go in `Decisions and Risks`.
 
-Ask only what research cannot settle. Skip everything the request, the input, or the code already answers — there is no mandatory interview.
+Ask only what research and inputs cannot settle, and only for decisions that
+outlive this change or affect others: business rules, use cases, data/schema
+changes, configuration, public contracts, new dependencies, or departures from
+the architecture or infrastructure.
 
-Ask one question at a time, or a brief round when the questions are independent, each with your recommendation and the reason, so the user can confirm instead of invent. Wait for the answers:
+Ask one question when it gates downstream choices, or a brief round when
+questions are independent, giving your recommendation, reasoning, and rejected
+alternative, then wait:
 
-```
-**<the specific question>**
-Recommendation: <your answer and why>. Alternative: <the option you ruled out and why>.
-```
-
-- If the user names a file you did not read, read it before continuing.
-- If the user says "just infer it", adopt your recommendations and record each one as an assumed decision in the plan.
-- Known risks may stay documented; blocking decisions never pass to the implementer.
+- Read any file the user names before continuing.
+- If the user asks you to infer a decision, adopt your recommendation and record
+  it under `Decisions and Risks` as assumed.
+- Blocking decisions never pass to the implementer; non-blocking risks may stay
+  documented.
 
 ## 3. Write the plan
 
-Executors start cold and read only the plan. Depth follows the request: a one-file fix is one criterion and one task; an epic gets tasks that can each be reviewed on their own. Every plan uses these headings, omitting `Bootstrap` and `Decisions and Risks` when they have no content:
+Executors start cold and read only `plan.md`. Scale depth to the request (a
+one-file fix gets one criterion and one task; an epic gets independently
+reviewable tasks). Keep it a single `plan.md` using these headings (omit
+`Bootstrap` and `Decisions and Risks` when empty):
 
 ```markdown
 # Plan: <Feature Name>
@@ -67,7 +93,7 @@ Executors start cold and read only the plan. Depth follows the request: a one-fi
 ## Bootstrap
 ## Approach
 ## Tasks
-1. **<Task title>**: <what to do>
+1. **<Task title>**: <what outcome/unit this task delivers>
    - Depends on: <task numbers>
    - Covers: AC-001
    - Files: path/to/file (modify | create)
@@ -75,37 +101,30 @@ Executors start cold and read only the plan. Depth follows the request: a one-fi
 ## Decisions and Risks
 ```
 
-- **Objective** — the goal, and what is explicitly out of scope when that is not obvious.
-- **Acceptance Criteria** — observable, testable, each with a stable ID: three digits, never renumbered or reused.
-- **Approach** — how it fits the existing architecture (or input `design.md`), what it reuses, and the reference files to imitate. Cite each established business rule the change touches with `path:line`, and say whether the plan keeps it or changes it, so the user sees any departure when approving the plan.
-- **Tasks** — ordered; each one is a committable unit with the files it touches. Name a `Reference:` when one exists. `Depends on:` is optional: list it when the task needs another task's output. Every AC is covered by at least one task, and no task covers an unknown ID.
-- **Decisions and Risks** — durable domain, contract, or architectural decisions taken (confirmed by the user or assumed), plus known non-blocking risks. Omit routine code-level implementation details.
+- **Objective:** the goal, plus explicit non-goals when not obvious.
+- **Acceptance Criteria:** observable, testable, each with a stable three-digit
+  `AC-NNN` ID (never renumbered or reused).
+- **Approach:** how the change fits existing architecture or `design.md`, what
+  it reuses, and reference files to imitate. Cite each touched established
+  business rule with `path:line` and state whether the plan keeps or changes it.
+- **Tasks:** ordered committable outcomes/units (not low-level code
+  instructions) with touched `Files:` (`modify` or `create`), `Covers:`
+  (every AC covered; no unknown IDs), and optional `Depends on:` and
+  `Reference:`.
+- **Decisions and Risks:** durable domain, contract, or architectural decisions
+  (confirmed or assumed) plus known non-blocking risks. Omit routine code
+  mechanics.
+- **Bootstrap:** what the executor must load or run, using only the subsections
+  that have entries (refer to skills by name and MCP tools by full harness
+  identifier, never harness UI):
+  - `### Skills to load` — every skill root instructions tie to affected paths
+    and what it governs.
+  - `### Context to refresh before coding` — external sources (MCP tool + args,
+    path, or URL) whose current state matters, and why a snapshot is not enough.
+  - `### Post-implementation validations` — tool + args or command and what
+    aspect of the implementation to compare against.
 
-The plan is the agreed contract: executors never edit it and record progress in `history.md`. It stays a single `plan.md`.
-
-The plan is ready when no blocking decision is open, every path it lists as modified or as a reference exists and was read, every new file is marked as created, every library it uses is a project dependency or is added by the plan, and every claim about existing code rests on a file you read.
-
-`## Bootstrap` tells the executor what to load before coding. Include only the subsections that have entries:
-
-```markdown
-### Skills to load
-- `<skill-name>` — the paths or decisions this skill governs.
-
-### Context to refresh before coding
-- Source: `<full tool identifier and the args that identify the data>` or `<path or URL>`
-  Why: what the executor must confirm, and why a snapshot in the plan is not enough.
-
-### Post-implementation validations
-- Check: `<full tool identifier and args, or command>`
-  Compare against: what aspect of the implementation it validates.
-```
-
-- Every skill that `AGENTS.md` or any other agent instruction file at the project root ties to the affected paths goes under `Skills to load`.
-- Every external source whose current state the work depends on, such as an MCP tool, an API, or documentation, goes under `Context to refresh`, with the args you used when they identify the data. The refresh detects drift since planning.
-
-Refer to skills by name and to MCP tools by their full identifier as the harness exposes it, never by the UI of a specific harness.
-
-## Done
-
-- Standalone: the saved `.spec/<plan-name>/plan.md` path, and nothing else happens.
-- Loaded by another skill: the saved path, a two-sentence summary of the approach, the number of tasks, the open risks, and what `Bootstrap` declares.
+Before finishing, verify that no blocking decision remains open, every modified
+or reference path exists and was read, every new file is marked `create`, every
+library is already a dependency or added by the plan, and every claim about
+existing code rests on a file you read.
