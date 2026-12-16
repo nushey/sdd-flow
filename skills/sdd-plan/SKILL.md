@@ -3,9 +3,9 @@ name: sdd-plan
 description: >
   Create a proportional implementation plan without writing code. Use when
   the user asks to plan a change, design an approach before coding, or break
-  an epic into reviewable tasks. Reads a sharp-me brief or an sdd-debug
-  diagnosis as input when one applies. Stop after the plan. Also loaded by
-  other skills as their planner.
+  an epic into reviewable tasks. Reads a sharp-me brief, an sdd-debug
+  diagnosis, or an sdd-design architecture as input when one applies. Stop after
+  the plan. Also loaded by other skills as their planner.
 ---
 
 # sdd-plan
@@ -21,7 +21,7 @@ Both modes write the same plan format.
 
 ## Inputs
 
-A `brief.md` from `sharp-me` or a `diagnosis.md` from `sdd-debug` is input, not a plan. When the user names one, or one was produced earlier in this conversation, read it, reuse its settled decisions, and write `plan.md` in the same `.spec/<name>/` folder. If more than one could apply, ask which.
+A `brief.md` from `sharp-me`, a `diagnosis.md` from `sdd-debug`, or a `design.md` from `sdd-design` is input, not a plan. When the user names one, or one was produced earlier in this conversation, read all applicable inputs in that `.spec/<name>/` folder, reuse their settled decisions, and write `plan.md` in the same folder. If multiple folders could apply, ask which.
 
 From a diagnosis, preserve the distinction between demonstrated causes, pending hypotheses, and missing evidence. Do not treat hypotheses as facts or approved decisions. Resolve missing evidence that blocks the plan with the user under section 2; do not reopen settled decisions. The plan fixes the demonstrated root cause at every affected point it lists. If an existing contract forces a symptom patch instead, raise it with the user before writing.
 
@@ -37,7 +37,7 @@ Before asking anything, read what answers questions for you:
 
 ## 2. Ask only what changes the plan
 
-Follow the project's architecture and conventions; they are its settled decisions, so plan inside them without asking. Ask the user before any decision that outlives this change or that other people or systems depend on — business rules, data and schema changes, configuration, public contracts, new dependencies, or a departure from the architecture — because reverting it costs others. Decide the rest yourself and record it under `Decisions and Risks` as assumed.
+Follow the project's architecture, conventions, and any input `design.md`; they are settled decisions, so plan inside them without asking. Ask the user before any decision that outlives this change or that other people or systems depend on — business rules, data and schema changes, configuration, public contracts, new dependencies, or a departure from the architecture — because reverting it costs others. Decide the rest yourself and record it under `Decisions and Risks` as assumed.
 
 Ask only what research cannot settle. Skip everything the request, the input, or the code already answers — there is no mandatory interview.
 
@@ -75,7 +75,7 @@ Executors start cold and read only the plan. Depth follows the request: a one-fi
 
 - **Objective** — the goal, and what is explicitly out of scope when that is not obvious.
 - **Acceptance Criteria** — observable, testable, each with a stable ID: three digits, never renumbered or reused.
-- **Approach** — how it fits the existing architecture, what it reuses, and the reference files to imitate. Cite each established business rule the change touches with `path:line`, and say whether the plan keeps it or changes it, so the user sees any departure when approving the plan.
+- **Approach** — how it fits the existing architecture (or input `design.md`), what it reuses, and the reference files to imitate. Cite each established business rule the change touches with `path:line`, and say whether the plan keeps it or changes it, so the user sees any departure when approving the plan.
 - **Tasks** — ordered; each one is a committable unit with the files it touches. Name a `Reference:` when one exists. `Depends on:` is optional: list it when the task needs another task's output. Every AC is covered by at least one task, and no task covers an unknown ID.
 - **Decisions and Risks** — decisions taken (and whether the user confirmed them or they were assumed), plus known non-blocking risks.
 
