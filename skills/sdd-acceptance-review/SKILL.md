@@ -24,13 +24,13 @@ delegated reviewer, follow **Reviewer workflow**.
 
 ## Setup and delegation
 
-1. **Resolve target and acceptance sources.** Read the ticket and/or plan when
-   available; if both exist, review both and let the ticket take precedence on
-   conflicts. If neither exists, use user-supplied criteria; if none were
-   supplied, ask and wait. Never invent criteria or infer them from code. For a
-   plan with `AC-NNN` IDs whose `history.md` records `## Base commit`, use the
-   plan's `AC-NNN` IDs and an explicit `<base>..<end>` commit range (end from
-   the caller or agreed with the user; never infer it from the base alone).
+1. **Resolve target and acceptance sources.** Identify the ticket, plan, or
+   user-supplied criteria. If neither ticket nor plan exists and no criteria
+   were supplied, ask and wait; never invent criteria or infer them from code.
+   For a plan with `AC-NNN` IDs whose `history.md` records `## Base commit`,
+   supply the plan's `AC-NNN` IDs and an explicit `<base>..<end>` commit range
+   (end from the caller or agreed with the user; never infer it from the base
+   alone).
 2. **Resolve report path.** Use `acceptance-review.md` inside the plan's folder
    under `.spec/`, or `.spec/<topic>/` when no plan exists.
 3. **Isolate when biased.** If this session holds the implementation work or the
@@ -39,8 +39,9 @@ delegated reviewer, follow **Reviewer workflow**.
    it to read this skill and execute **Reviewer workflow** without re-delegating.
    Pass the original user query, exact review target, acceptance sources,
    `history.md` path (if any), relevant constraints, and report path — never the
-   implementer's conclusions as evidence. If delegation is unavailable, run
-   **Reviewer workflow** here and note the lack of isolation in limitations.
+   implementer's conclusions as evidence. Otherwise run **Reviewer workflow**
+   here. If delegation is needed but unavailable, run **Reviewer workflow** here
+   and note the lack of isolation in limitations.
 4. **Deliver results.** Relay any question from a delegated reviewer to the user
    and return the answer. Deliver compliance results, findings, limitations, and
    the saved report path without dropping findings or turning unverified behavior
@@ -60,13 +61,15 @@ invoking agent (or ask the user) and wait.
   review, and do not treat developer summaries or plan checkboxes as proof.
 - Read applicable root instruction files (`AGENTS.md`, etc.) and use any skills
   or context tools they require for the reviewed paths.
-- Treat business rules the system already establishes as binding constraints
-  unless explicitly changed by the ticket, the approved plan, or a non-assumed
-  `Decisions` line in `history.md`. For every domain behavior the change makes or
-  touches — calculations, rounding, states and transitions, validations,
-  permissions, defaults, filters, side effects — inspect how the system already
-  decides the same thing across the same entity, sibling flows, domain
-  invariants, shared helpers, and project rules. Cite each rule with `path:line`.
+- Treat business rules the system already establishes as binding unless an
+  **agreed decision** explicitly changes them. A decision is **agreed** only
+  when stated in the ticket, recorded under `Decisions and Risks` in the
+  approved plan, or recorded as a non-assumed `Decisions` entry in `history.md`.
+  For every domain behavior the change makes or touches — calculations,
+  rounding, states and transitions, validations, permissions, defaults, filters,
+  side effects — inspect how the system already decides the same thing across
+  the same entity, sibling flows, domain invariants, shared helpers, and project
+  rules. Cite each rule with `path:line`.
 
 ### 2. Verify fulfillment and business decisions
 
@@ -77,22 +80,20 @@ pre-existing issues.
 - **Requirement fulfillment:** flag missing, incomplete, or incorrect behavior
   against the ticket, plan points, or criteria.
 - **Business-logic divergence:** flag behavior that contradicts an established
-  system rule without agreement in the ticket, the approved plan, or a
-  non-assumed `Decisions` entry in `history.md`.
+  system rule without an agreed decision.
 - **Unagreed business decisions (including code decisions with business
   impact):** actively inspect implementation choices that look like routine
   coding or defensive handling — silent fallbacks (`?? 0`, default returns),
   swallowing or skipping errors/records, implicit defaults, sort order or
   tie-breakers, date/timezone or inclusive/exclusive boundaries, caps/limits,
-  filtering, deduplication, status choices, and edge-case behavior. Whenever a
-  code choice silently chooses business behavior not supported by the ticket, an
-  established rule, `Decisions and Risks` in the approved plan, or a non-assumed
-  `Decisions` line in `history.md`, flag it as `Unagreed decision`.
-- **Evidence and execution:** use tests only as evidence of required behavior
-  (do not review test design or code style). Run the smallest relevant executable
-  check allowed by project rules and record commands and results; code inspection
-  alone does not prove execution. Mark insufficiently evidenced behavior
-  `Not verified` rather than passing or failing it.
+  filtering, deduplication, status choices, and edge-case behavior. Flag any
+  code choice that silently chooses business behavior without support from an
+  established rule or an agreed decision as `Unagreed decision`.
+- **Evidence and execution:** use tests only as behavioral evidence. Run the
+  smallest relevant executable check allowed by project rules and record
+  commands and results; code inspection alone does not prove execution. Mark
+  insufficiently evidenced behavior `Not verified` rather than passing or
+  failing it.
 
 ### 3. Write the report and stop
 
@@ -100,13 +101,14 @@ Write `acceptance-review.md` to the resolved path (creating parent folders as
 needed) in the user's language, keeping the section headings, status values,
 severity labels, and contract markers below in English:
 
-- **Scope:** exact target reviewed (files, uncommitted changes, or commit range),
+- `Scope`: exact target reviewed (files, uncommitted changes, or commit range),
   requirement sources, and any ticket/plan conflicts with their resolution.
-- **Coverage:** every supplied requirement/criterion (preserving ID or cited
+- `Coverage`: every supplied requirement/criterion (preserving ID or cited
   passage), status (`Met`, `Not met`, or `Not verified`), and concrete evidence
   (reference, finding ID, or missing evidence). Explain ticket precedence on
-  conflicting plan points.
-- **Findings:** ordered `Critical`, `High`, `Medium`, `Low`, numbered `F-001`,
+  conflicting plan points. Include full coverage even when there are no
+  findings.
+- `Findings`: ordered `Critical`, `High`, `Medium`, `Low`, numbered `F-001`,
   `F-002`, … (or `No confirmed findings` when none). Each finding must include:
   severity, `Criteria` (source ID/passage, `Established rule (<path:line>)`, or
   `Unagreed decision`), file/location, expected vs observed behavior, concrete
@@ -114,7 +116,7 @@ severity labels, and contract markers below in English:
   - Business-decision findings (`Established rule (<path:line>)` and
     `Unagreed decision`) always surface for user direction (keep vs align),
     regardless of severity.
-- **Checks and limitations:** executed commands and results; material coverage
+- `Checks and limitations`: executed commands and results; material coverage
   gaps, missing evidence, and open questions (never put unverified items in
   confirmed findings).
 

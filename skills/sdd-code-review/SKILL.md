@@ -32,9 +32,9 @@ delegated reviewer, follow **Reviewer workflow**.
    harness's delegation mechanism (no registered reviewer role needed). Instruct
    it to read this skill and execute **Reviewer workflow** without re-delegating.
    Pass the original user query, exact review target, relevant constraints, and
-   report path — never the implementer's conclusions as evidence. If delegation
-   is unavailable, run **Reviewer workflow** here and note the lack of isolation
-   in limitations.
+   report path — never the implementer's conclusions as evidence. Otherwise run
+   **Reviewer workflow** here. If delegation is needed but unavailable, run
+   **Reviewer workflow** here and note the lack of isolation in limitations.
 4. **Deliver results.** Relay any question from a delegated reviewer to the user
    and return the answer. Deliver findings, limitations, and the saved report
    path without dropping findings or turning unverified behavior into a pass.
@@ -86,7 +86,7 @@ evidence and cost rather than generic advice:
 
 Run the smallest relevant executable checks allowed by project rules when needed
 to verify a finding, and record commands and results; static inspection does not
-prove execution. Do not add acceptance criteria or evaluate business decisions.
+prove execution.
 
 ### 3. Write the report and stop
 
@@ -94,13 +94,13 @@ Write `code-review.md` to the resolved path (creating parent folders as needed)
 in the user's language, keeping the section headings, severity labels, and
 contract markers below in English:
 
-- **Scope:** exact files, uncommitted changes, or diff/commit range reviewed.
-- **Findings:** ordered `Critical`, `High`, `Medium`, `Low`, numbered `F-001`,
+- `Scope`: exact files, uncommitted changes, or diff/commit range reviewed.
+- `Findings`: ordered `Critical`, `High`, `Medium`, `Low`, numbered `F-001`,
   `F-002`, … (or `No confirmed findings` when none). Each finding must include:
   severity, `file:line`, quality area, expected (project rule, convention, or
   existing implementation), observed, concrete evidence, impact, and smallest
   correction.
-- **Checks and limitations:** executed commands and results; material coverage
+- `Checks and limitations`: executed commands and results; material coverage
   gaps, missing evidence, and open questions (never put unverified items in
   confirmed findings).
 

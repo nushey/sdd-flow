@@ -2,10 +2,12 @@
 name: sdd-plan
 description: >
   Create a proportional implementation plan without writing code. Use when
-  the user asks to plan a change, design an approach before coding, or break
-  an epic into reviewable tasks. Reads a sharp-me brief, an sdd-debug
-  diagnosis, or an sdd-design architecture as input when one applies. Stop after
-  the plan. Also loaded by other skills as their planner.
+  the user asks to plan a change, map an implementation approach inside
+  existing architecture, or break an epic into reviewable tasks (use sdd-design
+  first when defining new architecture or greenfield standards). Reads a
+  sharp-me brief, an sdd-debug diagnosis, or an sdd-design architecture as
+  input when one applies. Stop after the plan. Also loaded by other skills as
+  their planner.
 ---
 
 # sdd-plan
@@ -37,7 +39,7 @@ Before asking anything, read what answers questions for you:
 
 ## 2. Ask only what changes the plan
 
-Follow the project's architecture, conventions, and any input `design.md`; they are settled decisions, so plan inside them without asking. Ask the user before any decision that outlives this change or that other people or systems depend on — business rules, data and schema changes, configuration, public contracts, new dependencies, or a departure from the architecture — because reverting it costs others. Decide the rest yourself and record it under `Decisions and Risks` as assumed.
+Follow the project's architecture, conventions, and any input `design.md`; they are settled decisions, so plan inside them without asking. Never ask the user about internal code implementation details (data structures, helper layout, local control flow) — those belong to the implementing agent and do not go in `Decisions and Risks`. Ask the user only before a decision that outlives this change or that other people or systems depend on — business rules, use cases, data and schema changes, configuration, public contracts, new dependencies, or a departure from the architecture or infrastructure — because reverting it costs others. Record durable non-blocking assumptions under `Decisions and Risks` as assumed.
 
 Ask only what research cannot settle. Skip everything the request, the input, or the code already answers — there is no mandatory interview.
 
@@ -77,7 +79,7 @@ Executors start cold and read only the plan. Depth follows the request: a one-fi
 - **Acceptance Criteria** — observable, testable, each with a stable ID: three digits, never renumbered or reused.
 - **Approach** — how it fits the existing architecture (or input `design.md`), what it reuses, and the reference files to imitate. Cite each established business rule the change touches with `path:line`, and say whether the plan keeps it or changes it, so the user sees any departure when approving the plan.
 - **Tasks** — ordered; each one is a committable unit with the files it touches. Name a `Reference:` when one exists. `Depends on:` is optional: list it when the task needs another task's output. Every AC is covered by at least one task, and no task covers an unknown ID.
-- **Decisions and Risks** — decisions taken (and whether the user confirmed them or they were assumed), plus known non-blocking risks.
+- **Decisions and Risks** — durable domain, contract, or architectural decisions taken (confirmed by the user or assumed), plus known non-blocking risks. Omit routine code-level implementation details.
 
 The plan is the agreed contract: executors never edit it and record progress in `history.md`. It stays a single `plan.md`.
 

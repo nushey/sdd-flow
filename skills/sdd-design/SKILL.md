@@ -3,11 +3,12 @@ name: sdd-design
 description: >
   Define load-bearing architecture, module boundaries, abstractions, design
   patterns, scalability, infrastructure/delivery choices, and engineering
-  standards collaboratively with the user before planning. Use for brand-new projects, new subsystems, large
-  features introducing new abstractions, or architectural shifts. Reads a
-  sharp-me brief or sdd-debug diagnosis when available. Saves design.md under
-  .spec/ and stops; use sdd-plan for acceptance criteria and task breakdown,
-  and sdd-code-review to verify code quality.
+  standards collaboratively with the user before planning. Use for brand-new
+  projects, new subsystems, large features introducing new abstractions, or
+  architectural shifts. Reads a sharp-me brief or sdd-debug diagnosis when
+  available. Saves design.md under .spec/ and stops; use sdd-plan for
+  acceptance criteria and task breakdown, and sdd-code-review to verify code
+  quality.
 ---
 
 # sdd-design
@@ -33,9 +34,10 @@ belong to `sdd-plan`).
 ## Inputs
 
 When a `brief.md` (from `sharp-me`) or `diagnosis.md` (from `sdd-debug`) is
-named or was produced earlier in the conversation, read it, respect its settled
-scope and decisions, and write `design.md` in the same `.spec/<name>/` folder.
-If more than one could apply, ask which.
+named or was produced earlier in the conversation, read all applicable inputs in
+that `.spec/<name>/` folder, respect their settled scope and decisions, and —
+unless a calling skill supplied a different path — write `design.md` in the same
+folder. If multiple folders could apply, ask which.
 
 ## 1. Research first
 
@@ -55,8 +57,10 @@ Before asking anything, inspect what already answers architectural questions:
 
 Discuss only decisions that shape how the system grows and are costly to reverse
 later. Skip anything already settled by the codebase, `AGENTS.md`, or an input
-brief. Keep simplicity first: favor the simplest design that satisfies current
-needs and concrete near-term growth over speculative flexibility.
+brief. Never ask the user about internal code implementation details (data
+structures, helper decomposition, local control flow); the implementing agent
+owns those. Keep simplicity first: favor the simplest design that satisfies
+current needs and concrete near-term growth over speculative flexibility.
 
 Cover what actually matters for this scope:
 
@@ -101,7 +105,7 @@ file-by-file task list, or `AC-NNN` acceptance criteria. Include what applies:
 - **Patterns and standards:** design patterns, conventions, and principles that
   `sdd-plan`, implementation, and `sdd-code-review` should preserve. On
   greenfield projects, optionally note which conventions are worth promoting to
-  `AGENTS.md` (without creating or editing `AGENTS.md`).
+  `AGENTS.md`.
 - **Infrastructure and operations (when applicable):** cloud/hosting topology,
   deployment model, environments, CI/CD, configuration/secrets, and
   security/observability choices.
