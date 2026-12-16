@@ -7,7 +7,8 @@ description: >
   saved to .spec/<bug-slug>/diagnosis.md, without modifying code. Use when the
   user asks to debug an issue, find why something fails, or trace a regression
   or broken behavior. Do not plan or implement the fix; sdd-plan turns the
-  diagnosis into a fix plan.
+  diagnosis into a fix plan (use sdd-design first if an architectural change
+  is needed).
 ---
 
 # sdd-debug
@@ -24,11 +25,7 @@ Read what establishes the facts before asking the user:
 
 Ground every claim in inspected code or execution output. Separate demonstrated facts from hypotheses. If missing runtime inputs, reproduction context, or business intent prevent full confirmation, state what is proven and ask only for the missing evidence, one question at a time or a brief round when the questions are independent.
 
-Describe the root cause supported by the evidence, whether it concerns code, data, configuration, environment, concurrency, or dependencies. These code examples are not exhaustive categories:
-
-- **Unhandled valid or edge case:** a reachable state—such as a legitimate `null`, empty collection, boundary value, or ordering case—was omitted from the logic. Prove how that state reaches the code.
-- **Misplaced or broken logic:** a calculation, state transition, or invariant is enforced in the wrong place or implemented incorrectly.
-- **Defective contract:** a method signature, type, or module boundary forces callers into invalid states or makes the invariant impossible to maintain cleanly.
+Describe the root cause supported by the evidence, whether it concerns code (e.g., unhandled reachable state, misplaced logic, or defective contract), data, configuration, environment, concurrency, or dependencies.
 
 ## 2. Map the failure surface in callers and interacting modules
 
@@ -49,4 +46,4 @@ Answer in chat with a short explanation anyone on the team can follow: what brok
 - **Evidence:** the execution trace, reproduction output, and `path:line` references supporting the diagnosis. State any missing evidence needed to confirm hypotheses. If the failure was not reproduced, explain the limitation and distinguish inspected paths from observed behavior.
 - **Affected points:** every location from section 2.
 
-Return the saved path and stop. Do not propose fix steps; `sdd-plan` reads the diagnosis and plans the fix.
+Return the saved path and stop. Do not propose fix steps; `sdd-plan` turns the diagnosis into a fix plan (or `sdd-design` first if an architectural change is required).

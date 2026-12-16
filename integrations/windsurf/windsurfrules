@@ -4,7 +4,7 @@
 > (preferred) and `.windsurfrules` (legacy fallback).
 >
 > sdd-flow is an Agent Skills pack, **not** an MCP server. The installer places
-> the 10 skills under `.devin/skills/` (or `~/.config/devin/skills/` globally).
+> the skills under `.devin/skills/` (or `~/.config/devin/skills/` globally).
 
 ## When to activate
 
