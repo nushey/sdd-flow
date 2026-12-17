@@ -454,13 +454,10 @@ function Select-ScopeWizard {
         if ([string]::IsNullOrWhiteSpace($choice)) { $choice = '1' }
         switch ($choice.ToLowerInvariant()) {
             { $_ -in @('1','g','global') } {
-                $script:Global = [switch]$true
-                return
+                return $true
             }
             { $_ -in @('2','l','local') } {
-                $script:Global = [switch]$false
-                $script:Local = [switch]$true
-                return
+                return $false
             }
             default {
                 Write-Host '  please enter 1 (global) or 2 (local).'
@@ -471,7 +468,7 @@ function Select-ScopeWizard {
 
 if (-not $Global -and -not $Local -and -not $TargetSet) {
     if (Test-CanPrompt) {
-        Select-ScopeWizard
+        $Global = Select-ScopeWizard
     }
 }
 

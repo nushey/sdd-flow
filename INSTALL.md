@@ -69,21 +69,21 @@ Client names: `claude`, `gemini`, `codex`, `opencode`, `kilo`, `cursor`, `windsu
 
 | Client | Skills (local / global) |
 |--------|-------------------------|
-| `claude` | `.claude/skills/` / `~/.claude/skills/` |
-| `gemini` | `.agents/skills/` / `~/.gemini/skills/` |
-| `codex` | `.agents/skills/` / `~/.agents/skills/` |
-| `opencode` | `.agents/skills/` / `~/.config/opencode/skills/` |
-| `kilo` | `.agents/skills/` / `~/.kilo/skills/` |
-| `cursor` | `.agents/skills/` / `~/.cursor/skills/` |
-| `windsurf` | `.devin/skills/` / `~/.config/devin/skills/` |
-| `antigravity` | `.agents/skills/` / `~/.gemini/config/skills/` and `~/.gemini/antigravity-cli/skills/` |
-| `copilot` | `.github/skills/` / `~/.copilot/skills/` |
+| `claude` | `.claude/skills/` / `~/.claude/skills/` ([Claude Code](https://code.claude.com/docs/en/skills)) |
+| `gemini` | `.agents/skills/` / `~/.gemini/skills/` ([Gemini CLI](https://geminicli.com/docs/cli/skills/)) |
+| `codex` | `.agents/skills/` / `~/.agents/skills/` ([Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)) |
+| `opencode` | `.agents/skills/` / `~/.config/opencode/skills/` ([OpenCode](https://opencode.ai/docs/skills/)) |
+| `kilo` | `.agents/skills/` / `~/.kilo/skills/` ([Kilo](https://kilo.ai/docs/customize/skills)) |
+| `cursor` | `.agents/skills/` / `~/.cursor/skills/` ([Cursor](https://cursor.com/docs/skills)) |
+| `windsurf` | `.devin/skills/` / `~/.config/devin/skills/` on macOS/Linux or `%APPDATA%\devin\skills\` on Windows ([Devin](https://docs.devin.ai/cli/extensibility/skills/overview.md#where-skills-live)) |
+| `antigravity` | `.agents/skills/` / `~/.gemini/config/skills/` and `~/.gemini/antigravity-cli/skills/` ([Antigravity](https://antigravity.google/docs/skills/)) |
+| `copilot` | `.github/skills/` / `~/.copilot/skills/` ([GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)) |
 | `universal` | `.agents/skills/` / `~/.agents/skills/` |
 
 Notes:
 
-- Respects `$CLAUDE_CONFIG_DIR` (Claude Code), `$CODEX_HOME` (Codex), and `$XDG_CONFIG_HOME` (Opencode, Windsurf/Devin).
-- On Windows, `~` is your user profile and Windsurf/Devin global files go to `%APPDATA%\devin\`.
+- `~` is your user home. A global Codex install in Windows PowerShell writes to `$HOME\.agents\skills\` (typically `%USERPROFILE%\.agents\skills\`).
+- `$CLAUDE_CONFIG_DIR` overrides the Claude Code global destination. `$XDG_CONFIG_HOME` overrides `~/.config` for OpenCode and for Devin on macOS/Linux. The installer uses `$CODEX_HOME` to check for a Codex plugin and clean up retired agents.
 - Local Windsurf/Devin installs also write `.devin/rules/sdd.md` and `.windsurfrules`. Turn on **Subagents (Preview)** in settings for isolated subagents.
 - `universal` covers any other Agent Skills client (Cline, Roo Code, Goose, Amp, Zed, etc.).
 
@@ -108,7 +108,6 @@ Re-run the install command. It updates changed files, leaves unchanged ones unto
 | `the cache at ... was cloned from ..., not ...` | Cache points to another `--source`; delete it or set `SDD_FLOW_CACHE`. |
 | `git fetch/checkout/clone failed; nothing was installed` | Fix network or local cache changes and retry. |
 | Installed in the wrong project | Pass `--target <dir>` (bash) or `-Target <dir>` (PowerShell). |
-| `-Global` on Windows ignores `$env:HOME` | Expected: always uses your real user profile. Use `-Target` to test elsewhere. |
 | Want to push or open a PR | Do it yourself: kits end with local commits. |
 
 ## Uninstall
