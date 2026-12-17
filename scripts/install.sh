@@ -92,6 +92,17 @@ claude_home() { echo "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"; }
 codex_home()  { echo "${CODEX_HOME:-$HOME/.codex}"; }
 config_home() { echo "${XDG_CONFIG_HOME:-$HOME/.config}"; }
 
+devin_home() {
+  case "$OSTYPE" in
+    msys*|cygwin*)
+      if [[ -n "${APPDATA:-}" ]]; then
+        cygpath -u "$APPDATA/devin"
+        return
+      fi;;
+  esac
+  echo "$(config_home)/devin"
+}
+
 client_label() {
   case "$1" in
     claude)      echo "Claude Code";;
@@ -122,7 +133,7 @@ is_client_detected() {
     cursor)
       [[ -d "$HOME/.cursor" ]] || command -v cursor >/dev/null 2>&1;;
     windsurf)
-      [[ -d "$(config_home)/devin" || -d "$HOME/.codeium/windsurf" || -d "$HOME/.windsurf" || -d "$HOME/.devin" ]] \
+      [[ -d "$(devin_home)" || -d "$HOME/.codeium/windsurf" || -d "$HOME/.windsurf" || -d "$HOME/.devin" ]] \
         || command -v windsurf >/dev/null 2>&1 || command -v devin >/dev/null 2>&1;;
     antigravity)
       [[ -d "$HOME/.gemini/antigravity" || -d "$HOME/.gemini/antigravity-cli" || -d "$HOME/.gemini/config" ]] \
@@ -209,7 +220,7 @@ skills_dir() {
       opencode)        echo "$(config_home)/opencode/skills";;
       kilo)            echo "$HOME/.kilo/skills";;
       cursor)          echo "$HOME/.cursor/skills";;
-      windsurf)        echo "$(config_home)/devin/skills";;
+      windsurf)        echo "$(devin_home)/skills";;
       antigravity)     echo "$HOME/.gemini/config/skills";;
       copilot)         echo "$HOME/.copilot/skills";;
     esac
@@ -654,7 +665,7 @@ plan_global_client() {
     cursor)
       prune_agents "$HOME/.cursor/agents" md;;
     windsurf)
-      prune_agents "$(config_home)/devin/agents" md;;
+      prune_agents "$(devin_home)/agents" md;;
     antigravity)
       queue_skills "$src" "$HOME/.gemini/antigravity-cli/skills"
       prune_agents "$HOME/.gemini/config/agents" md;;
