@@ -117,7 +117,9 @@ After implementing a point:
 
 Verify behavior with the smallest relevant executable checks allowed by project
 rules plus any `Post-implementation validations` declared in the plan. Report
-exact results and distinguish verified from unverified behavior.
+exact results and distinguish verified from unverified behavior. Never delete,
+skip, or weaken a test to make it pass; change what a test asserts only when the
+plan or an agreed decision changes that behavior.
 
 Append one entry to `history.md` (preserving earlier entries, omitting empty
 lines, updating as points finish):

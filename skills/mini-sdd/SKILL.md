@@ -59,8 +59,10 @@ start one, every step runs in the current session.
    user, writes the plan, and returns its summary.
 2. Present the summary and ask the user to approve the plan. Apply the changes
    the user requests to `plan.md` and ask again. Do not execute until the user
-   approves. The clarifications agreed here go to every `sdd-implement` call;
-   on resume, take them from `history.md`.
+   approves. The clarifications agreed here go to every `sdd-implement` call.
+   Before executing, record any that `plan.md` does not hold under
+   `## Plan approval` in `history.md`, one `- Decisions: <clarification>` line
+   each; on resume, take them from there.
 
 ## Group the tasks
 
@@ -147,8 +149,11 @@ Do not fix the findings; report them at Close and let the user decide.
 2. Report to the user: the plan path, the commit per task, the review results
    with their report paths, every `Not met` and `Not verified` criterion, every
    finding, and any blocker. List first the acceptance findings marked
-   `Established rule` or `Unagreed decision`: each needs the user to keep the
-   decision or align it with the rule.
+   `Established rule` or `Unagreed decision`: each one a `Decisions` line does
+   not answer yet needs the user to keep the decision or align it with the rule.
+3. Record each answer on the latest `## Review` entry as
+   `- Decisions: <finding ID> <one-line summary>: keep | align — <the user's reason>`,
+   then repeat step 1.
 
 No step pushes, opens or updates pull requests, merges, or modifies remotes.
 Publishing is a separate action the user takes outside this kit.

@@ -32,9 +32,9 @@ reviewer subagent runs both reviews. No registered subagent roles are required.
 ## Hard rules
 
 - `AGENTS.md`, together with any other agent instruction file at the project
-  root, is law. Every technical choice traces to a rule there or to the
-  approved plan. If `AGENTS.md` is missing, stop and tell the user to provide
-  one; never create it.
+  root, is law. Follow it and the approved plan without asking. Decide internal
+  code details yourself; ask about durable decisions neither one settles. If
+  `AGENTS.md` is missing, stop and tell the user to provide one; never create it.
 - The project must be a git repository with at least one commit; stop at the
   start otherwise.
 - Tasks run in the groups the kit forms from the plan, one group after another, with one commit per task.
