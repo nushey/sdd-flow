@@ -69,8 +69,10 @@ stops after the brief; that ends the skill, not this kit: continue with Plan.
    user, writes the plan, and returns its summary.
 2. Present the summary and ask the user to approve the plan. Apply the changes
    the user requests to `plan.md` and ask again. Do not execute until the user
-   approves. The clarifications agreed here go to every `sdd-implement` call;
-   on resume, take them from `history.md`.
+   approves. The clarifications agreed here go to every `sdd-implement` call.
+   Before executing, record any that `plan.md` does not hold under
+   `## Plan approval` in `history.md`, one `- Decisions: <clarification>` line
+   each; on resume, take them from there.
 
 ## Group the tasks
 
@@ -146,7 +148,7 @@ do not run later groups.
 - Range: <base>..<end>
 - Acceptance: <Met, Not met, and Not verified counts>; <IDs not met or not verified>
 - Code review: <finding counts by severity>; <IDs of Critical and High findings>
-- Decisions: <finding ID>: keep | align — <the user's reason>, for each business-decision finding
+- Decisions: <finding ID> <one-line summary>: keep | align — <the user's reason>, for each business-decision finding
 - Fix round: <r>/3 — <report file> <finding ID>: <one-line summary>, for each triggering finding
 ```
 
